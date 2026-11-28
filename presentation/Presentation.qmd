@@ -41,7 +41,7 @@ execute:
 
 - Approximate American-style puts using **monthly Bermudan exercise opportunities**.
 - Vanilla put: 13 eligible dates, including $t_0$.
-- Asian put: six eligible monthly dates, starting at month 1.
+- Asian put: 6 eligible monthly dates, starting at month 1.
 :::
 :::
 
@@ -51,7 +51,7 @@ $$
 \underbrace{V_0=\sup_{\tau\in\mathcal T}\mathbb E^{\mathbb Q}[e^{-r\tau}g_{\tau}]}_{\text{choose when to exercise}}
 $$
 
-**Motivation:** European pricing fixes the exercise date; American pricing must also choose **when to stop**. Trees/PDEs suit simpler state spaces; Monte Carlo handles path dependence but adds **payoff noise**—the problem EH addresses.
+**Motivation:** American options pricing must choose **when to stop**. Trees/PDEs suit simpler state spaces; Monte Carlo handles path dependence but adds **payoff noise** which is the problem Ehrlichman & Henderson address in their 2007 paper.
 
 
 ::: {.notes}
@@ -69,10 +69,10 @@ $$
 \underbrace{C_k(X_k)=e^{-r\Delta}\,\mathbb E^{\mathbb Q}[V_{k+1}(X_{k+1})\mid X_k]}_{\text{continue}}
 $$
 
-**Exercise if** $g_k(X_k)\geq\widehat C_k(X_k)$, using a fitted continuation value.
+Exercise if $g_k(X_k)\geq\widehat C_k(X_k)$, using a fitted continuation value.
 
-- **Longstaff--Schwartz (LSM):** regress discounted *realized future exercise cashflows* onto state features, typically on in-the-money paths. For a vanilla put, $\widehat C_k(x)=\beta_{k,0}+\beta_{k,1}x+\beta_{k,2}x^2$, with $x=S_k/K$ and fitted weights $\beta_{k,j}$.
-- **Tsitsiklis--Van Roy (TVR):** a related backward fitted-value approach, using *next-step estimated values* as regression targets.
+- **Longstaff--Schwartz (LSM):** regress discounted realized future exercise cashflows onto state features, typically on in-the-money paths. For a vanilla put, $\widehat C_k(x)=\beta_{k,0}+\beta_{k,1}x+\beta_{k,2}x^2$, with $x=S_k/K$ and fitted weights $\beta_{k,j}$.
+- **Tsitsiklis--Van Roy (TVR):** a related backward fitted-value approach, using next-step estimated values as regression targets.
 
 **LSM fits the stopping rule; EH targets the remaining pricing noise.**
 
@@ -80,7 +80,7 @@ $$
 0:35 — $g_k$ is immediate exercise value; $C_k$ is true continuation; $\widehat C_k$ is its fitted approximation. TVR is contextual, not an experimental comparator.
 :::
 
-## Ehrlichman--Henderson (2007): paper overview
+## Ehrlichman--Henderson (2007) paper overview
 
 **Objective.** Make simulation-based valuation of American-style options more efficient, including path-dependent and multi-dimensional contracts.
 
@@ -88,19 +88,19 @@ $$
 
 **Estimator.** Combine fitted values and their conditional expectations into a **mean-zero martingale**. Subtract its value at the exercise time from the discounted payoff to reduce noise in a lower-bound estimate. A related martingale also yields a dual **upper bound**.
 
-**Theory and experiments.** The exact policy-value function gives a *zero-variance* control; practical approximations can substantially reduce variance. The paper studies Asian, basket and barrier options under several dynamics.
+**Theory and experiments.** The exact policy-value function gives a zero-variance control; practical approximations can substantially reduce variance. The paper studies Asian, basket and barrier options under several dynamics.
 
-*Our focus:* isolate this martingale-CV idea using frozen LSM exercise policies and **fixed-knot additive splines**, not the paper's full adaptive MARS, policy improvement, or dual upper-bound algorithm.
+*This project's focus:* isolate the martingale-CV idea using LSM exercise policies and fixed-knot additive splines
 
-*Source: Ehrlichman & Henderson (2007), §§2–5.*
+*Source: Ehrlichman & Henderson (2007), Section 2–5.*
 
 ::: {.notes}
 0:35 — Explain objective → approximation → correction → mathematical promise. Do not assume the audience knows paper-specific proposition numbering.
 :::
 
-## What exactly are we estimating?
+## What are we estimating?
 
-Let $\pi$ be the **exercise/continue rule fitted by LSM** and $\tau^\pi$ its **first selected exercise date**, or maturity if the option is never exercised early.
+Let **$\pi$** be the **exercise/continue rule fitted by LSM** and **$\tau^\pi$** its **first selected exercise date**, or maturity if the option is never exercised early.
 
 Write $X_k$ for the **state observed at date $k$** (stock price for vanilla; stock price and running average for Asian) and $g_k(X_k)$ for the exercise payoff.
 
@@ -118,7 +118,7 @@ $$
 \operatorname{Var}(\widehat L_{\rm plain}\mid\pi)=\frac{\operatorname{Var}(Y\mid\pi)}{N}.
 $$
 
-LSM has already determined **when** to exercise. The remaining question is how to estimate $L_0^\pi$ **with less Monte Carlo noise**.
+LSM has already determined **when** to exercise. The remaining question is how to estimate $L_0^\pi$ **with less simulationnoise**.
 
 ::: {.notes}
 0:30 — Introduce pi, tau, state X and policy-value notation only here. Conditional variance assumes the independent training fit is frozen.
@@ -129,7 +129,7 @@ LSM has already determined **when** to exercise. The remaining question is how t
 Let $L_k^\pi(X_k)$ be the **value of following the frozen policy from date $k$** and $h_k(X_k)$ its fitted approximation. Let $\mathcal F_{k-1}$ denote **information available just before date $k$**.
 
 $$
-\boxed{\Delta M_k=e^{-rt_k}\left[h_k(X_k)-\mathbb E^{\mathbb Q}\{h_k(X_k)\mid\mathcal F_{k-1}\}\right]}
+\Delta M_k=e^{-rt_k}\left[h_k(X_k)-\mathbb E^{\mathbb Q}\{h_k(X_k)\mid\mathcal F_{k-1}\}\right]
 $$
 
 Because each increment has conditional mean zero, the accumulated process $M_k=\sum_{j=1}^{k}\Delta M_j$ is a martingale. A bounded policy stopping time yields $\mathbb E[M_{\tau^\pi}]=0$.
@@ -140,7 +140,7 @@ $$
 
 **The correction ends when that particular path exercises.** Its expectation is zero, so it changes sampling variance without changing the fixed-policy price.
 
-*Source: Ehrlichman & Henderson (2007), §2.2, Eq. (4).*
+*Source: Ehrlichman & Henderson (2007), Section 2.2, Eq. (4).*
 
 ::: {.notes}
 0:35 — M is the cumulative centered correction, not a new exercise policy. Conditional centering and independence of fit/pricing ensure validity.
@@ -168,15 +168,15 @@ $$
 
 **Perfect cancellation gives zero variance.** In practice $h_k$ is estimated, not exact; the quality of the approximation determines how much random variation remains.
 
-*Source: Ehrlichman & Henderson (2007), §2.2, Proposition 2.1.*
+*Source: Ehrlichman & Henderson (2007), Section 2.2, Proposition 2.1.*
 
 ::: {.notes}
 0:40 — The last equality holds because Y is known once the policy exercises, while Z0 is its unconditional expected value.
 :::
 
-## What the martingale correction actually removes
+## What the martingale correction removes
 
-**Illustrative preview:** ATM vanilla Bermudan put ($S_0=K=40$, $\sigma=20\%$, $T=1$ year, monthly exercise); **512 sampled paths**. Full experimental setup follows.
+ATM vanilla Bermudan put ($S_0=K=40$, $\sigma=20\%$, $T=1$ year, monthly exercise); **512 sampled paths**. Full experimental setup follows.
 
 \begin{center}
 \includegraphics[width=0.94\textwidth,height=0.40\textheight,keepaspectratio]{../results/core_20261118/figures/martingale_correction_vanilla.png}
@@ -200,15 +200,15 @@ The distribution of $Y-M_\tau$ is tighter: its sample mean is more precise.
 :::
 :::
 
-**Takeaway:** Less sampling noise, same fixed-policy expectation.
+**Less sampling noise, same fixed-policy expectation.**
 
 ::: {.notes}
 0:30 — This is a visual preview of one ATM vanilla Bermudan test, not the complete experimental results. A: the correction tracks the raw payoff; B: unadjusted discounted payoffs are dispersed; C: subtracting the correction concentrates the payoff values. Avoid reporting the displayed sample VRF as a headline finding; full scenario assumptions and numerical results come later.
 :::
 
-## Linear versus spline: what is being approximated?
+## Linear vs spline: what is being approximated?
 
-Both controls approximate **the same frozen-policy value function**, not the LSM continuation regression used to choose exercise.
+Both controls approximate the same frozen-policy value function. A put's value changes slope around the strike/exercise region.
 
 ::: {.columns}
 ::: {.column width="48%"}
@@ -231,9 +231,7 @@ $$h_k^{\rm spl}(x)=a_k+\sum_\ell\big[\beta_\ell(x-c_\ell)^++\gamma_\ell(c_\ell-x
 :::
 :::
 
-![](assets/control_shapes_revised.png){width=75%}
-
-**Intuition:** a put's value changes slope around the strike/exercise region. Here $(z)^+=\max(z,0)$; the plotted functions are **schematic**, not fitted experimental outputs.
+![](assets/control_shapes_revised.png){width=70%}
 
 ::: {.notes}
 0:30 — Emphasize one slope versus changing slopes; avoid showing a made-up fitted curve as actual model output.
@@ -278,7 +276,7 @@ $$
 | Asian put $K=115$ | 100 | 115 | .30 | .5 | 1–6 |
 :::
 ::: {.column width="32%"}
-**Common assumptions**
+**Assumptions**
 
 - Risk-neutral GBM
 - $r=6\%$; $q=0$ (dividend yield)
@@ -292,9 +290,7 @@ $$
 :::
 :::
 
-**Independent stages:** 20k policy paths $\rightarrow$ freeze $\pi$ $\rightarrow$ 20k value-fit paths $\rightarrow$ 5k validation paths $\rightarrow$ 30 paired pricing replications at each of $N=5$k and $20$k.
-
-The reported VRFs below use **$N=20{,}000$**, median across 30 replications. Recorded checks: **26 tests and 57 core numerical validations passed**.
+**Independent stages:** 20k paths $\rightarrow$ Stopping rule $\pi$ $\rightarrow$ 20k value-fit paths $\rightarrow$ 5k validation paths $\rightarrow$ 30 paired pricing replications at each of $N=5$k and $20$k.
 
 ::: {.notes}
 0:40 — All three methods use the same frozen LSM exercise rule and same paired pricing paths. Dates 0–12 means 13 eligible vanilla dates.
@@ -319,8 +315,7 @@ $$
 \boxed{\Delta M_k^{\rm lin}=\frac{e^{-rt_k}b_k}{K}\left(S_k-F_{k\mid k-1}\right).}
 $$
 
-For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ exactly**, not a linear fit.
-
+For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ exactly**
 
 
 ::: {.notes}
@@ -348,7 +343,7 @@ For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ 
 
 ## Spline martingale control: implementation
 
-The project replaces the linear approximation with a **restricted additive degree-one spline**:
+Replace the linear approximation with a **restricted additive degree-one spline**:
 
 $$
 \boxed{h_k^{\rm spl}(x)=a_{k,0}+\sum_{d,\ell}\left[b^+_{k,d,\ell}(x_d-c_{k,d,\ell})^++b^-_{k,d,\ell}(c_{k,d,\ell}-x_d)^+\right].}
@@ -361,7 +356,7 @@ Here $d$ indexes **state coordinates** (spot; also running average for Asian), a
 - Additive only: no interaction products. Rank-aware ridge fallback when needed.
 - Terminal $h_T=g_T$ remains exact.
 
-**EH's paper adaptively selects MARS knots and basis terms; this experiment holds candidate knot quantiles fixed.**
+EH's paper adaptively selects MARS knots and basis terms; this experiment holds candidate knot quantiles fixed.
 
 ::: {.notes}
 0:40 — This is EH's tractable additive hinge idea, but not a replication of full MARS. Analytic conditional expectations were derived earlier.
@@ -390,7 +385,7 @@ Here $d$ indexes **state coordinates** (spot; also running average for Asian), a
 
 ![](assets/vanilla_vrf_sensitivity.png){width=83%}
 
-**Reading:** spline VRF stays close to 150× for ATM $\sigma=20\%/40\%$ and ITM; OTM falls to about 39×. Across $N=5{,}000$ and $20{,}000$, VRFs are broadly stable.
+Spline VRF stays close to 150× for ATM $\sigma=20\%/40\%$ and ITM; OTM falls to about 39×. Across $N=5{,}000$ and $20{,}000$, VRFs are broadly stable.
 
 *This tests sensitivity to the contract state, not a change in the LSM exercise policy.*
 
@@ -438,7 +433,7 @@ The spline's narrow conditional 95% interval **[2.29213, 2.29349]** lies below C
 
 1. **EH's principle:** exact policy-value functions would produce a zero-variance stopped-martingale control; analytic hinge expectations make useful approximations feasible.
 2. **What we observed:** linear controls help, but restricted additive splines achieve substantially larger variance reduction for both vanilla and Asian Bermudan puts.
-3. **What remains:** all methods price the **same frozen LSM policy**. Reduced variance does not imply better exercise decisions or an optimal-value confidence interval.
+3. **What remains:** Reduced variance does not imply better exercise decisions or an optimal-value confidence interval.
 
 **Scope:** fixed-knot rather than full adaptive MARS; no policy re-optimization, martingale-dual upper bound or exact Asian optimal-price benchmark.
 
