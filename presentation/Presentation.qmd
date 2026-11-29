@@ -433,7 +433,7 @@ The spline's narrow conditional 95% interval **[2.29213, 2.29349]** lies below C
 
 1. **EH's principle:** exact policy-value functions would produce a zero-variance stopped-martingale control; analytic hinge expectations make useful approximations feasible.
 2. **What we observed:** linear controls help, but restricted additive splines achieve substantially larger variance reduction for both vanilla and Asian Bermudan puts.
-3. **What remains:** Reduced variance does not imply better exercise decisions or an optimal-value confidence interval.
+3. **What remains:** all methods price the same LSM policy. Reduced variance does not imply better exercise decisions or an optimal-value confidence interval.
 
 **Scope:** fixed-knot rather than full adaptive MARS; no policy re-optimization, martingale-dual upper bound or exact Asian optimal-price benchmark.
 
