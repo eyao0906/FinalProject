@@ -8,63 +8,55 @@ Hello everyone. Today I'll discuss martingale control variates for American-styl
 
 ## Slide 2 — Why early-exercise options are harder to price (0:30)
 
-Just for a bit background knowledge here. European options can be exercised only at maturity, but American options allow the holder to choose when to exercise. Bermudan options restrict that choice to specified date(s). Our experiments use monthly Bermudan exercise opportunities, a discrete approximation to the American exercise feature.
+Just for a bit background knowledge here. American options are different from European options because it allows the holder to choose when to exercise. Bermudan options restrict that choice to specified date(s). Our experiments will use monthly Bermudan exercise opportunities, a discrete approximation to the American exercise feature.
 
-Unlike a European Black–Scholes terminal-payoff formula, early-exercise pricing involves a decision at each eligible date, so we must also solve an optimal-stopping problem.
+So naturally, unlike a European Black–Scholes terminal-payoff formula, we must solve an optimal-stopping problem.
 
 Monte Carlo handles path dependence naturally, but produces noisy simulated payoffs. The objective of reducing that noise motivates the paper.
 
 ## Slide 3 — Conventional pricing: continuation versus exercise (0:25)
 
-For American options, at each eligible date, the holder decides whether to exercise now or continue. We compare the immediate payoff with the expected value of waiting.
+To be more specific, for American options, the holder has a decision to make at each eligible date, should I exercise now or should I hold and wait. We compare the immediate exercise payoff with the expected value of waiting.
 
-Longstaff–Schwartz estimates that continuation value by regressing discounted future exercise cashflows on basis functions, for example a quadratic in normalized stock price.
+Longstaff–Schwartz LSMC estimates that continuation value by regressing discounted future exercise cashflows on basis functions, for example a quadratic in normalized stock price.
 
-TVR paper use a related fitted-value recursion.
+TVR paper uses a related fitted-value recursion.
 
 Here in this project, we will use Longstaff's method to determine the exercise policy; then we implement Ehrlichman–Henderson method to address the simulation noise remaining after we have chosen that policy.
 
 ## Slide 4 — Ehrlichman–Henderson: paper overview (0:35)
 
-Ehrlichman and Henderson aim to make simulation-based American-style option pricing more efficient, including path-dependent contracts.
+In short, Ehrlichman and Henderson aim to make simulation-based American-style option pricing more efficient, including path-dependent contracts.
 
 They approximate option values with adaptive splines, then exploit analytically computable conditional expectations to build a mean-zero martingale as the control variate.
 
-Subtracting that martingale from simulated payoffs can reduce variance without changing their expectation. The paper also develops lower- and upper-bound procedures.
+Subtracting that martingale from simulated payoffs can reduce variance without changing their expectation. 
 
-Our study isolates its variance-reduction idea using a determined LSM policy and simpler fixed-knot splines.
+This study isolates its variance-reduction idea using a determined LSM policy and simpler fixed-knot splines.
 
 ## Slide 5 — What exactly are we estimating? (0:25)
 
-We first fit an exercise policy, denoted by pi. Its stopping time, tau, is the selected exercise date, or maturity if you never exercised early.
-
-Each simulated path produces a discounted payoff, Y, and plain LSMC averages these observations to estimate the fixed policy's value.
+We first fit an exercise policy, denoted by pi. Its stopping time, tau, is the selected exercise date, or maturity if you never exercised early. Each simulated path produces a discounted payoff, Y, and plain LSMC averages these observations to estimate the fixed policy's value.
 
 However, the payoffs can vary substantially across paths, making the sample mean noisy.
 
-This motivates the control variate. A control variate is an auxiliary random variable with a known expectation, which we use to remove fluctuations from our original estimator.
+This motivates the control variate, which we use to remove fluctuations from our original estimator.
 
-In EH's method, that auxiliary variable is a mean-zero martingale evaluated at the exercise time.
+In EH's method, that control variate is a mean-zero martingale evaluated at the exercise time.
 
 The objective is to subtract its random fluctuations while preserving the expected option payoff.
 
 ## Slide 6 — The EH stopped-martingale control variate (0:35)
 
-The key idea is to construct a control variate that closely tracks the randomness in the discounted payoff.
+The key idea is to construct a control variate that closely tracks the randomness in the discounted payoff. First, we fit a function that approximates the value of following our existing exercise policy from a given state.
 
-First, we fit a function that approximates the value of following our existing exercise policy from a given state.
-
-At each time step, we take this fitted value and subtract its conditional expectation based on the previous information.
-
-This difference is the martingale increment, delta M. Its conditional expectation is zero by construction.
+At each time step, we take this fitted value and subtract its conditional expectation based on the previous information. This difference is the martingale increment, delta M. Its conditional expectation is zero by construction.
 
 Adding these increments produces the martingale M. We then stop it at the exercise time of each individual path.
 
-Our new estimator is therefore the average of Y minus M at tau, instead of simply averaging Y.
+Our new estimator is therefore the average of Y minus M at tau, instead of simply averaging Y. Because the stopped martingale has expected value zero, both estimators target the same policy value.
 
-Because the stopped martingale has expected value zero, both estimators target the same policy value.
-
-The advantage is that, if M closely tracks the random part of Y, subtracting it can substantially reduce the estimator's variance.
+The advantage is that, if M closely tracks the random part of Y, subtracting M can substantially reduce the estimator's variance.
 
 ## Slide 7 — Why an exact value function eliminates variance (0:40)
 
@@ -106,13 +98,11 @@ A spline introduces hinge functions that allow the slope to change at selected k
 
 In this plot, the red spline follows the nonlinear put-like value more closely than the blue straight line. It suggests that spline control is a more flexible approximation that better captures changes in the option's value, potentially producing a more effective martingale correction.
 
-These are illustrative curves, not actual fitted experiment results.
-
 ## Slide 10 — Why spline conditional expectations remain tractable (0:30)
 
 One important advantage of these spline functions is that each hinge resembles a simple one-step call or put payoff.
 
-(The math might be a bit too much to fit in here so I'll just breifly explain the spline control from the paper)
+(The math might be a bit too much to fit in here so I'll just breifly explain)
 
 Each spline hinge resembles a one-step call or put payoff, with a threshold determined by the selected knot. Under GBM, its conditional expectation is available analytically.
 
@@ -156,11 +146,11 @@ Now let's look at the results for the linear control first.
 
 The first two numerical columns report mean price estimates. The last column gives the median variance-reduction factor, or VRF.
 
-For the at-the-money vanilla put with 20-percent volatility, we can see the plain estimate is very close to the linear control variate with only approximate 0.006 in difference. The VRF is 2.61, which means although both methods produce roughly identical estimates, the adjusted payoff has roughly 2.61 times less variance.
+For the at-the-money vanilla put with 20-percent volatility, we can see the plain estimate is very close to the linear control variate with only approximate 0.006 in difference. The VRF is 2.61, which means although both methods produce roughly identical estimates, the adjusted payoff has roughly 2.61 times **less** variance.
 
 Across the four vanilla cases, the VRFs range from roughly 1.9 to 3.5, so the improvement is generally moderate.
 
-For the Asian puts, we see 2.16 at strike 95, but a much larger 15.41 at strike 115.
+For the Asian puts, we see much larger VRF of 15.41 at strike 115.
 
 Why do we see the difference? The effectiveness depends on how closely the linear correction tracks payoff fluctuations. In the higher-strike Asian case, the observed relationship is substantially stronger, making the linear control more effective.
 
@@ -186,7 +176,7 @@ Now we can see the variance reduction becomes much more substantial.
 
 For the vanilla at-the-money case at 20-percent volatility, the spline achieves a VRF of 152.42, compared with only 2.61 for the linear control. This corresponds to approximately twelve times lower standard error using the same number of paths.
 
-The higher-volatility and in-the-money vanilla cases also have VRFs around 150. The out-of-the-money case is lower, at 38.60, but it still shows a large improvement. For the arithmetic-Asian options, the VRFs are 94.36 and 75.27.
+The higher-volatility and in-the-money vanilla cases also have VRFs around 150. The out-of-the-money case is lower,  but it still shows a large improvement. For the arithmetic-Asian options, the VRFs are also substantially larger.
 
 The main reason for this improvement is the spline's flexibility. By allowing different slopes in different regions, it can better approximate the nonlinear policy value, so its martingale correction tracks more of the payoff variation.
 
@@ -194,9 +184,9 @@ Importantly, these improvements occur without changing the exercise policy. The 
 
 ## Slide 16 — Vanilla spline performance: sensitivity (0:30)
 
-This figure examines how variance reduction changes across sample sizes and option conditions. The left panel uses 5,000 pricing paths, while the right uses 20,000. Blue represents the linear control, and coral represents the spline.
+This figure examines how variance reduction changes across sample sizes and option conditions, with **5,000 paths on the left** and **20,000 on the right**; blue is linear and coral is spline.
 
-We observe that spline VRFs remain close to 150 for the at-the-money and in-the-money cases, while the out-of-the-money case is lower. One possible reason is that out-of-the-money puts produce more zero-payoff paths and have different payoff sensitivities, making the remaining fluctuations harder to approximate.
+Notice that spline VRFs remain close to 150 for the at-the-money and in-the-money cases, but the out-of-the-money case is obviously lower. One possible reason is that out-of-the-money puts produce more zero-payoff paths and changing sensitivities make the residual fluctuations harder to approximate.
 
 We also see very similar VRFs across the two sample sizes. This is reasonable because increasing the number of paths reduces the Monte Carlo standard error, but does not necessarily change the underlying per-path variance ratio.
 
@@ -204,17 +194,17 @@ Finally, increasing volatility from 20 to 40 percent has little effect on the AT
 
 ## Slide 17 — Precision is not policy accuracy (0:50)
 
-This slide highlights distinction between statistical precision and pricing accuracy. On the right, the horizontal error bars show 95-percent confidence intervals for the vanilla at-the-money, 20-percent volatility case.
+This slide highlights distinction between statistical precision and pricing accuracy. The horizontal bars are 95-percent confidence intervals for the ATM vanilla put at 20-percent volatility.
 
-The blue interval for plain LSMC is relatively wide, reflecting substantial Monte Carlo uncertainty. The red spline interval is much narrower because the martingale removes most of the pathwise variation.
+The blue interval for plain LSMC is relatively wide, the red spline interval is much narrower because the martingale removes sampling variation.
 
 The dashed vertical line represents our CRR benchmark, which serves as an approximation to the theoretical optimal Bermudan price.
 
-Notice that the plain LSMC point estimate lies slightly above this benchmark, although its wide confidence interval includes it. Meanwhile, the spline estimate lies below the benchmark, and even its much narrower confidence interval does not contain the benchmark value.
+Notice that the plain LSMC point estimate lies slightly above this benchmark, although its wide confidence interval includes the theoretical mean. Meanwhile, the spline estimate lies below the benchmark, and even its much narrower confidence interval does not contain the benchmark value at all.
 
 So Why does this happen?
 
-Because the martingale control variate estimates the value of our frozen LSM exercise policy more precisely, but it does not improve the underlying exercise decisions.
+Because the martingale control variate estimates the value of our frozen LSM exercise policy more precisely, but it **does not** improve the underlying exercise decisions.
 
 Therefore, reducing Monte Carlo variance does not necessarily eliminate exercise-policy approximation error.
 
@@ -228,15 +218,11 @@ This plot compares CPU-adjusted efficiency, accounting for both variance reducti
 
 Across most scenarios, the spline is substantially more efficient. For example, it reaches approximately 18.5 times the baseline efficiency for the at-the-money vanilla put with 20-percent volatility.
 
-However, notice the bottom row, the Asian put with strike 115. Here the blue linear point lies slightly to the right of the coral spline point.
+However, notice the bottom row, the Asian put with strike 115. Here the blue linear point lies slightly to the right of the coral spline point. In this case the linear control achieves slightly better CPU-adjusted efficiency than the spline.
 
-IIn this case the linear control achieves approximately 8.91 times CPU-adjusted efficiency, compared with 8.10 for the spline.
+Interestingly, the spline still achieves much greater variance reduction at about 75 times versus 15 times, but requires over five times as much CPU time.
 
-Interestingly, the spline still achieves much greater variance reduction at about 75 times versus 15 time, but requires over five times as much CPU time.
-
-So in this case, the additional computational cost slightly outweighs the additional variance reduction.
-
-One possible explanation is that this higher-strike Asian put is relatively deep in the money, allowing a linear approximation to capture much of the relevant payoff variation without requiring the extra flexibility of a spline.
+So in this case, the additional computational cost slightly outweighs the additional variance reduction. One possible explanation is that this higher-strike Asian put is relatively deep in the money, allowing a linear approximation to capture much of the relevant payoff variation without requiring the extra flexibility of a spline.
 
 However, the efficiency difference is small and CPU timing is hardware-dependent. We should not interpret this as evidence that linear controls are generally better for in-the-money Asian puts.
 
@@ -254,7 +240,7 @@ One important extension we have not implemented is the paper's fully adaptive MA
 
 This could potentially produce more accurate value-function approximations, further improve variance reduction, and support better exercise-policy estimation, although at additional computational cost.
 
-Thank you. I'm happy to take questions.
+Thank you.
 
 ---
 
