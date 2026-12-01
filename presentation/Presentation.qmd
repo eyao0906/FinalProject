@@ -39,7 +39,7 @@ execute:
 ::: {.column width="48%"}
 **The problem studied here**
 
-- Approximate American-style puts using **monthly Bermudan exercise opportunities**.
+- Approximate American-style puts using monthly Bermudan exercise opportunities.
 - Vanilla put: 13 eligible dates, including $t_0$.
 - Asian put: 6 eligible monthly dates, starting at month 1.
 :::
@@ -74,7 +74,7 @@ Exercise if $g_k(X_k)\geq\widehat C_k(X_k)$, using a fitted continuation value.
 - **Longstaff--Schwartz (LSM):** regress discounted realized future exercise cashflows onto state features, typically on in-the-money paths. For a vanilla put, $\widehat C_k(x)=\beta_{k,0}+\beta_{k,1}x+\beta_{k,2}x^2$, with $x=S_k/K$ and fitted weights $\beta_{k,j}$.
 - **Tsitsiklis--Van Roy (TVR):** a related backward fitted-value approach, using next-step estimated values as regression targets.
 
-**LSM fits the stopping rule; EH targets the remaining pricing noise.**
+**LSM fits the stopping rule; Ehrlichman--Henderson targets the remaining pricing noise.**
 
 ::: {.notes}
 0:35 — $g_k$ is immediate exercise value; $C_k$ is true continuation; $\widehat C_k$ is its fitted approximation. TVR is contextual, not an experimental comparator.
@@ -100,9 +100,9 @@ Exercise if $g_k(X_k)\geq\widehat C_k(X_k)$, using a fitted continuation value.
 
 ## What are we estimating?
 
-Let **$\pi$** be the **exercise/continue rule fitted by LSM** and **$\tau^\pi$** its **first selected exercise date**, or maturity if the option is never exercised early.
+Let **$\pi$** be the exercise/continue rule fitted by LSM and **$\tau^\pi$** its first selected exercise date, or maturity if the option is never exercised early.
 
-Write $X_k$ for the **state observed at date $k$** (stock price for vanilla; stock price and running average for Asian) and $g_k(X_k)$ for the exercise payoff.
+Write $X_k$ for the state observed at date $k$ (stock price for vanilla; stock price and running average for Asian) and $g_k(X_k)$ for the exercise payoff.
 
 $$
 Y=e^{-rt_{\tau^\pi}}g_{\tau^\pi}(X_{\tau^\pi}),
@@ -118,15 +118,15 @@ $$
 \operatorname{Var}(\widehat L_{\rm plain}\mid\pi)=\frac{\operatorname{Var}(Y\mid\pi)}{N}.
 $$
 
-LSM has already determined **when** to exercise. The remaining question is how to estimate $L_0^\pi$ **with less simulationnoise**.
+LSM has already determined when to exercise. The remaining question is how to estimate $L_0^\pi$ with less simulation noise.
 
 ::: {.notes}
 0:30 — Introduce pi, tau, state X and policy-value notation only here. Conditional variance assumes the independent training fit is frozen.
 :::
 
-## The EH stopped-martingale control variate
+## The stopped-martingale control variate
 
-Let $L_k^\pi(X_k)$ be the **value of following the frozen policy from date $k$** and $h_k(X_k)$ its fitted approximation. Let $\mathcal F_{k-1}$ denote **information available just before date $k$**.
+Let $L_k^\pi(X_k)$ be the **value of following the exercise policy from date $k$** and $h_k(X_k)$ its fitted approximation. Let $\mathcal F_{k-1}$ denote information available just before date $k$.
 
 $$
 \Delta M_k=e^{-rt_k}\left[h_k(X_k)-\mathbb E^{\mathbb Q}\{h_k(X_k)\mid\mathcal F_{k-1}\}\right]
@@ -135,10 +135,10 @@ $$
 Because each increment has conditional mean zero, the accumulated process $M_k=\sum_{j=1}^{k}\Delta M_j$ is a martingale. A bounded policy stopping time yields $\mathbb E[M_{\tau^\pi}]=0$.
 
 $$
-\boxed{\widehat L_{\rm CV}=\frac1N\sum_{i=1}^N\left[Y_i-\sum_{k=1}^{\tau_i^\pi}\Delta M_k^{(i)}\right]}
+\widehat L_{\rm CV}=\frac1N\sum_{i=1}^N\left[Y_i-\sum_{k=1}^{\tau_i^\pi}\Delta M_k^{(i)}\right]
 $$
 
-**The correction ends when that particular path exercises.** Its expectation is zero, so it changes sampling variance without changing the fixed-policy price.
+The correction ends when that particular path exercises. Its expectation is zero, so it changes sampling variance without changing the fixed-policy price.
 
 *Source: Ehrlichman & Henderson (2007), Section 2.2, Eq. (4).*
 
@@ -176,7 +176,7 @@ $$
 
 ## What the martingale correction removes
 
-ATM vanilla Bermudan put ($S_0=K=40$, $\sigma=20\%$, $T=1$ year, monthly exercise); **512 sampled paths**. Full experimental setup follows.
+ATM vanilla Bermudan put ($S_0=K=40$, $\sigma=20\%$, $T=1$ year, monthly exercise); 512 sampled paths
 
 \begin{center}
 \includegraphics[width=0.94\textwidth,height=0.40\textheight,keepaspectratio]{../results/core_20261118/figures/martingale_correction_vanilla.png}
@@ -239,7 +239,7 @@ $$h_k^{\rm spl}(x)=a_k+\sum_\ell\big[\beta_\ell(x-c_\ell)^++\gamma_\ell(c_\ell-x
 
 ## Why spline conditional expectations remain tractable
 
-Each spline is a **weighted sum of hinges**. Under one GBM step, a spot hinge is a call-like payoff with an analytic lognormal expectation:
+Each spline is a weighted sum of hinges. Under one GBM step, a spot hinge is a call-like payoff with an analytic lognormal expectation:
 
 $$
 \mathbb E[(S_{k+1}-H)^+\mid S_k=s]
@@ -248,7 +248,7 @@ $$
 
 Here $H$ is a **hinge threshold** in stock-price units, $F$ is the **one-step conditional mean stock price**, and $\Phi$ is the standard-normal CDF. The standardized lognormal terms $d_1,d_2$ are defined in the technical backup.
 
-For the Asian state, $A_k=k^{-1}\sum_{j=1}^{k}S_j$ is the **running arithmetic average** (excluding $S_0$). A hinge on the next average reduces to a shifted spot hinge:
+For the Asian state, $A_k=k^{-1}\sum_{j=1}^{k}S_j$ is the running arithmetic average (excluding $S_0$). A hinge on the next average reduces to a shifted spot hinge:
 
 $$
 \left(\frac{A_{k+1}}K-c\right)^+
@@ -256,7 +256,7 @@ $$
 \quad H_k=(k+1)Kc-kA_k.
 $$
 
-**Result:** compute $\mathbb E[h_k(X_k)\mid\mathcal F_{k-1}]$ by adding exact one-step hinge expectations—**no nested Monte Carlo**.
+**Result:** compute $\mathbb E[h_k(X_k)\mid\mathcal F_{k-1}]$ by adding exact one-step hinge expectations without **nested Monte Carlo**.
 
 ::: {.notes}
 0:35 — The Asian state is (S,A). Explain that H_k is known given the previous state, so the same one-step identity applies.
@@ -309,13 +309,13 @@ $$
 
 Here $x_k=S_k/K$, $u_k=A_k/K$, and $\eta_k$ is the **fitted running-average coefficient**.
 
-For fitted **nonterminal** vanilla dates, $F_{k\mid k-1}=S_{k-1}e^{(r-q)\Delta}$, so
+For fitted nonterminal vanilla dates, $F_{k\mid k-1}=S_{k-1}e^{(r-q)\Delta}$, so
 
 $$
 \boxed{\Delta M_k^{\rm lin}=\frac{e^{-rt_k}b_k}{K}\left(S_k-F_{k\mid k-1}\right).}
 $$
 
-For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ exactly**
+For Asian, the analogous coefficient is $b_k+\eta_k/k$. At maturity $h_T=g_T$ exactly
 
 
 ::: {.notes}
@@ -335,7 +335,7 @@ For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ 
 | **Asian** $K=95$ | 2.74156 | 2.74450 | 2.16× |
 | **Asian** $K=115$ | 15.89030 | 15.89467 | **15.41×** |
 
-**Interpretation:** linear correction gives moderate VRF in the vanilla cases (1.92–3.47×) and Asian $K=95$; it is stronger for Asian $K=115$. The differing sample means are **not** changes to the policy or its expected value.
+**Interpretation:** linear correction gives moderate VRF in the vanilla cases (1.92–3.47×) and Asian $K=95$; it is stronger for Asian $K=115$. The differing sample means are not changes to the policy or its expected value.
 
 ::: {.notes}
 0:45 — Vanilla and Asian rows remain distinguishable, with one full-width table to avoid overflow. VRF is pathwise variance ratio; means average 30 pricing replications.
@@ -343,15 +343,15 @@ For Asian, the analogous coefficient is $b_k+\eta_k/k$. **At maturity $h_T=g_T$ 
 
 ## Spline martingale control: implementation
 
-Replace the linear approximation with a **restricted additive degree-one spline**:
+Replace the linear approximation with a restricted additive degree-one spline:
 
 $$
 \boxed{h_k^{\rm spl}(x)=a_{k,0}+\sum_{d,\ell}\left[b^+_{k,d,\ell}(x_d-c_{k,d,\ell})^++b^-_{k,d,\ell}(c_{k,d,\ell}-x_d)^+\right].}
 $$
 
-Here $d$ indexes **state coordinates** (spot; also running average for Asian), and $\ell$ indexes **knots**. The $b^\pm_{k,d,\ell}$ are fitted hinge weights, and $c_{k,d,\ell}$ are knot thresholds.
+Here $d$ indexes state coordinates (spot; also running average for Asian), and $\ell$ indexes knots. The $b^\pm_{k,d,\ell}$ are fitted hinge weights, and $c_{k,d,\ell}$ are knot thresholds.
 
-- Knots at the **25th, 50th, 75th percentiles of independent training states**, per date and coordinate.
+- Knots at the **25th, 50th, 75th percentiles** of independent training states, per date and coordinate.
 - Fit to the same frozen-policy value targets; no pricing-path training.
 - Additive only: no interaction products. Rank-aware ridge fallback when needed.
 - Terminal $h_T=g_T$ remains exact.
@@ -375,7 +375,7 @@ EH's paper adaptively selects MARS knots and basis terms; this experiment holds 
 | **Asian** $K=95$ | 2.74156 | 2.73967 | **94.36×** |
 | **Asian** $K=115$ | 15.89030 | 15.89604 | **75.27×** |
 
-**Interpretation:** flexible hinges capture much more of the discounted-payoff fluctuation in both contract classes. For vanilla ATM at 20%, **152.42× less variance** corresponds to $\sqrt{152.42}\approx12.35$ times smaller **standard error** at fixed $N$.
+**Interpretation:** flexible hinges capture much more of the discounted-payoff fluctuation in both contract classes. For vanilla ATM at 20%, **152.42× less variance** corresponds to $\sqrt{152.42}\approx12.35$ times smaller standard error at fixed $N$.
 
 ::: {.notes}
 0:50 — Highlight 152× vanilla and 94× Asian, while noting OTM's smaller VRF; neither method changes stopping decisions.
@@ -393,7 +393,18 @@ Spline VRF stays close to 150× for ATM $\sigma=20\%/40\%$ and ITM; OTM falls to
 0:20 — Moved from original Backup B. Point to one robust feature and the OTM exception.
 :::
 
-## Overall interpretation: precision is not policy accuracy
+## Is the variance reduction worth the CPU cost?
+
+![](assets/cpu_efficiency.png){width=76%}
+
+**Spline CPU-adjusted efficiency:** **18.48×** (vanilla ATM 20%) and **9.77×** (Asian $K=95$), after allocated training/evaluation costs. Five independent fits still show large spline VRFs (**38–171×**).
+
+
+::: {.notes}
+0:35 — Moved from original Backup A. An efficiency ratio is not a literal speedup; robustness and CPU estimates have different uncertainties.
+:::
+
+## Accuracy vs. precision
 
 ::: {.columns}
 ::: {.column width="40%"}
@@ -405,28 +416,17 @@ Spline VRF stays close to 150× for ATM $\sigma=20\%/40\%$ and ITM; OTM falls to
 | Linear | 2.29292 | 2.61× |
 | Spline | 2.29281 | 152.42× |
 
-Matched monthly Bermudan **CRR $\approx 2.29713$**.
+Matched monthly Bermudan CRR $\approx 2.29713$.
 :::
 ::: {.column width="57%"}
 ![](assets/atm20_price.png){width=98%}
 :::
 :::
 
-The spline's narrow conditional 95% interval **[2.29213, 2.29349]** lies below CRR: a strong reduction in Monte Carlo noise does **not** fix the suboptimal frozen exercise rule.
+The spline's narrow conditional 95% interval **[2.29213, 2.29349]** lies below CRR: a strong reduction in Monte Carlo noise does not fix the suboptimal frozen exercise rule.
 
 ::: {.notes}
 0:45 — CIs are across 30 pricing replications with one frozen training fit, not total training/model uncertainty. CRR is aligned to the same exercise dates.
-:::
-
-## Is the variance reduction worth the CPU cost?
-
-![](assets/cpu_efficiency.png){width=76%}
-
-**Spline CPU-adjusted efficiency:** **18.48×** (vanilla ATM 20%) and **9.77×** (Asian $K=95$), after allocated training/evaluation costs. Five independent fits still show large spline VRFs (**38–171×**).
-
-
-::: {.notes}
-0:35 — Moved from original Backup A. An efficiency ratio is not a literal speedup; robustness and CPU estimates have different uncertainties.
 :::
 
 ## Conclusions
