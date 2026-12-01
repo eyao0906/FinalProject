@@ -40,8 +40,8 @@ execute:
 **The problem studied here**
 
 - Approximate American-style puts using monthly Bermudan exercise opportunities.
-- Vanilla put: 13 eligible dates, including $t_0$.
-- Asian put: 6 eligible monthly dates, starting at month 1.
+- **Vanilla put:** 13 eligible dates, including $t_0$.
+- **Asian put:** 6 eligible monthly dates, starting at month 1.
 :::
 :::
 
@@ -51,7 +51,7 @@ $$
 \underbrace{V_0=\sup_{\tau\in\mathcal T}\mathbb E^{\mathbb Q}[e^{-r\tau}g_{\tau}]}_{\text{choose when to exercise}}
 $$
 
-**Motivation:** American options pricing must choose **when to stop**. Trees/PDEs suit simpler state spaces; Monte Carlo handles path dependence but adds **payoff noise** which is the problem Ehrlichman & Henderson address in their 2007 paper.
+**Motivation:** American options pricing must choose when to stop. Trees/PDEs suit simpler state spaces; Monte Carlo handles path dependence but adds payoff noise which is the problem Ehrlichman & Henderson address in their 2007 paper.
 
 
 ::: {.notes}
@@ -86,7 +86,7 @@ Exercise if $g_k(X_k)\geq\widehat C_k(X_k)$, using a fitted continuation value.
 
 **Approach.** Fit the option/policy value at successive dates using **multivariate adaptive regression splines (MARS)**. Choose hinge basis functions whose one-step conditional expectations can be computed without nested simulation.
 
-**Estimator.** Combine fitted values and their conditional expectations into a **mean-zero martingale**. Subtract its value at the exercise time from the discounted payoff to reduce noise in a lower-bound estimate. A related martingale also yields a dual **upper bound**.
+**Estimator.** Combine fitted values and their conditional expectations into a mean-zero martingale. Subtract its value at the exercise time from the discounted payoff to reduce noise in a lower-bound estimate. A related martingale also yields a dual upper bound.
 
 **Theory and experiments.** The exact policy-value function gives a zero-variance control; practical approximations can substantially reduce variance. The paper studies Asian, basket and barrier options under several dynamics.
 
@@ -126,7 +126,7 @@ LSM has already determined when to exercise. The remaining question is how to es
 
 ## The stopped-martingale control variate
 
-Let $L_k^\pi(X_k)$ be the **value of following the exercise policy from date $k$** and $h_k(X_k)$ its fitted approximation. Let $\mathcal F_{k-1}$ denote information available just before date $k$.
+Let $L_k^\pi(X_k)$ be the value of following the exercise policy from date $k$ and $h_k(X_k)$ its fitted approximation. Let $\mathcal F_{k-1}$ denote information available just before date $k$.
 
 $$
 \Delta M_k=e^{-rt_k}\left[h_k(X_k)-\mathbb E^{\mathbb Q}\{h_k(X_k)\mid\mathcal F_{k-1}\}\right]
@@ -148,7 +148,7 @@ The correction ends when that particular path exercises. Its expectation is zero
 
 ## Why an exact value function would eliminate variance
 
-Define $Z_k=\mathbb E^{\mathbb Q}[Y\mid\mathcal F_k]$: the **time-zero discounted expected payoff given information at date $k$**.
+Define $Z_k=\mathbb E^{\mathbb Q}[Y\mid\mathcal F_k]$: the time-zero discounted expected payoff given information at date $k$.
 Before exercise, $Z_k=e^{-rt_k}L_k^\pi(X_k)$.
 
 For the *ideal* control $h_k=L_k^\pi$ the stopped increments telescope:
@@ -246,7 +246,7 @@ $$
 =F\Phi(d_1)-H\Phi(d_2),\qquad F=se^{(r-q)\Delta}.
 $$
 
-Here $H$ is a **hinge threshold** in stock-price units, $F$ is the **one-step conditional mean stock price**, and $\Phi$ is the standard-normal CDF. The standardized lognormal terms $d_1,d_2$ are defined in the technical backup.
+$H$ is a **hinge threshold** in stock-price units, $F$ is the **one-step conditional mean stock price**, and $\Phi$ is the standard-normal CDF. The standardized lognormal terms $d_1,d_2$ are defined in the technical backup.
 
 For the Asian state, $A_k=k^{-1}\sum_{j=1}^{k}S_j$ is the running arithmetic average (excluding $S_0$). A hinge on the next average reduces to a shifted spot hinge:
 
@@ -285,7 +285,7 @@ $$
 
 **Validation**
 
-- Vanilla: matched CRR tree
+- Vanilla: CRR tree
 - Asian: no exact benchmark
 :::
 :::
@@ -307,7 +307,7 @@ $$
 \end{aligned}
 $$
 
-Here $x_k=S_k/K$, $u_k=A_k/K$, and $\eta_k$ is the **fitted running-average coefficient**.
+Here $x_k=S_k/K$, $u_k=A_k/K$, and $\eta_k$ is the fitted running-average coefficient.
 
 For fitted nonterminal vanilla dates, $F_{k\mid k-1}=S_{k-1}e^{(r-q)\Delta}$, so
 
@@ -443,7 +443,7 @@ The spline's narrow conditional 95% interval **[2.29213, 2.29349]** lies below C
 0:25 — End on the three points. The CPU/robustness and correction plots have all been restored to the main narrative.
 :::
 
-## Technical backup | Complete lognormal hinge formula
+## Appendix | Complete lognormal hinge formula
 
 For $S'$ a one-step GBM stock price given current $S=s$, and positive threshold $H$,
 
@@ -461,7 +461,7 @@ For $H\le0$: positive hinge expectation $F-H$, reverse hinge expectation zero. T
 
 The Asian transformed threshold is $H_k=(k+1)Kc-kA_k$, which is known before the next spot step.
 
-## Technical backup | Scope and validation
+## Appendix | Scope and validation
 
 - EH full method includes adaptive MARS/LDA-MARS, CV-aided stopping, lower and martingale-dual upper bounds; our fixed-knot additive CV isolates the lower-bound mechanism.
 - Original core: 4 vanilla + 2 Asian cases; 20k policy and value training, 5k validation, 30 paired replications at $N=5$k and $20$k.
