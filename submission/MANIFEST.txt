@@ -1,0 +1,94 @@
+STAT 906 Final Submission file manifest
+
+Archive paths are relative to the ZIP root.
+
+README.md ? project overview and reproduction context
+README.txt ? submission instructions
+REPORT_AUDIT.md ? report evidence and limitations audit
+configs/core.yaml ? experiment configuration
+configs/sensitivity.yaml ? experiment configuration
+docs/deviations_and_hurdles.md ? method, validation, interpretation, or provenance documentation
+docs/methods.md ? method, validation, interpretation, or provenance documentation
+docs/results_interpretation.md ? method, validation, interpretation, or provenance documentation
+docs/training_sensitivity.md ? method, validation, interpretation, or provenance documentation
+docs/validation.md ? method, validation, interpretation, or provenance documentation
+presentation/Presentation.qmd ? slide source or referenced figure source
+presentation/assets/atm20_price.png ? slide source or referenced figure source
+presentation/assets/control_shapes_revised.png ? slide source or referenced figure source
+presentation/assets/cpu_efficiency.png ? slide source or referenced figure source
+presentation/assets/vanilla_vrf_sensitivity.png ? slide source or referenced figure source
+presentation/assets/vrf_main.png ? slide source or referenced figure source
+presentation/build_assets.py ? slide source or referenced figure source
+presentation/source_trace.md ? slide source or referenced figure source
+pyproject.toml ? Python package/dependency configuration
+report/STAT906_Final_Report.pdf ? final report source, PDF, or bibliography
+report/STAT906_Final_Report.qmd ? final report source, PDF, or bibliography
+report/references.bib ? final report source, PDF, or bibliography
+results/core_20261118/config_resolved.yaml ? saved core result, diagnostic, or referenced figure
+results/core_20261118/environment.json ? saved core result, diagnostic, or referenced figure
+results/core_20261118/exercise_diagnostics.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/figure_data_integrity.json ? saved core result, diagnostic, or referenced figure
+results/core_20261118/figures/martingale_correction_vanilla.png ? saved core result, diagnostic, or referenced figure
+results/core_20261118/figures/vrf_vanilla_by_size_volatility.png ? saved core result, diagnostic, or referenced figure
+results/core_20261118/martingale_diagnostics.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/model_diagnostics.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/per_replication.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/policy_model_diagnostics.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/reference_prices.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/representative_paths.npz ? saved core result, diagnostic, or referenced figure
+results/core_20261118/seeds.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/summary.csv ? saved core result, diagnostic, or referenced figure
+results/core_20261118/validation.json ? saved core result, diagnostic, or referenced figure
+results/smoke/pytest.xml ? saved focused test evidence
+results/smoke/pytest_output.txt ? saved focused test evidence
+results/smoke/test_results.json ? saved focused test evidence
+results/training_sensitivity/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/core_stability_comparison.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_00/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_00/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_00/summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_01/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_01/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_01/summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_02/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_02/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_02/summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_03/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_03/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_03/summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_04/config_resolved.yaml ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_04/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/fit_04/summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/per_replication.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/seeds.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/sensitivity_summary.csv ? saved five-fit training sensitivity evidence
+results/training_sensitivity/training_fit_summary.csv ? saved five-fit training sensitivity evidence
+scripts/make_tables_figures.py ? research implementation, entrypoint, or test source
+scripts/revalidate_results.py ? research implementation, entrypoint, or test source
+scripts/run_core.py ? research implementation, entrypoint, or test source
+scripts/run_tests.py ? research implementation, entrypoint, or test source
+scripts/run_training_sensitivity.py ? research implementation, entrypoint, or test source
+scripts/verify_figure_data.py ? research implementation, entrypoint, or test source
+src/stat906cv/__init__.py ? research implementation, entrypoint, or test source
+src/stat906cv/benchmarks.py ? research implementation, entrypoint, or test source
+src/stat906cv/contracts.py ? research implementation, entrypoint, or test source
+src/stat906cv/experiments.py ? research implementation, entrypoint, or test source
+src/stat906cv/gbm.py ? research implementation, entrypoint, or test source
+src/stat906cv/hinge_expectations.py ? research implementation, entrypoint, or test source
+src/stat906cv/lsm_policy.py ? research implementation, entrypoint, or test source
+src/stat906cv/martingale.py ? research implementation, entrypoint, or test source
+src/stat906cv/plots.py ? research implementation, entrypoint, or test source
+src/stat906cv/statistics.py ? research implementation, entrypoint, or test source
+src/stat906cv/value_fit.py ? research implementation, entrypoint, or test source
+tests/test_asian_average.py ? research implementation, entrypoint, or test source
+tests/test_bermudan_tree.py ? research implementation, entrypoint, or test source
+tests/test_cv_integrity.py ? research implementation, entrypoint, or test source
+tests/test_gbm.py ? research implementation, entrypoint, or test source
+tests/test_hinge_expectations.py ? research implementation, entrypoint, or test source
+tests/test_lsm_policy.py ? research implementation, entrypoint, or test source
+tests/test_optional_basket.py ? research implementation, entrypoint, or test source
+tests/test_plot_data.py ? research implementation, entrypoint, or test source
+tests/test_saved_data_validation.py ? research implementation, entrypoint, or test source
+tests/test_statistics.py ? research implementation, entrypoint, or test source
+tests/test_stopped_martingale.py ? research implementation, entrypoint, or test source
+MANIFEST.txt ? archive inventory
