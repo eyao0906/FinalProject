@@ -1,6 +1,6 @@
 ---
 title: "Martingale Control Variates for Bermudan Option Pricing"
-subtitle: "A Fixed-Policy Comparison of Linear and Spline Approximations"
+subtitle: "A numerical study of Ehrlichman & Henderson (2007)"
 author: "Ethan Yao"
 date: 2026-12-06
 bibliography: references.bib
@@ -58,7 +58,7 @@ This restriction is deliberate. Piecewise-linear hinges are transparent to expla
 
 ## Risk-neutral dynamics and payoffs
 
-All experiments use simulated risk-neutral paths rather than historical prices or calibrated market observations. On a grid with interval length $\Delta=T/m$, the single-stock process is
+All experiments use simulated risk-neutral paths. On a grid with interval length $\Delta=T/m$, the single-stock process is
 
 $$
 S_{k+1}
