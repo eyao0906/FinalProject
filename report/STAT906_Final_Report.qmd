@@ -22,11 +22,11 @@ format:
     keep-tex: false
 ---
 
-# Abstract
+# Abstract {.unnumbered}
 
 Pricing early-exercise derivatives by simulation poses two related but distinct challenges: constructing a feasible stopping rule and estimating its expected discounted payoff accurately. This report examines the second challenge through martingale control variates motivated by Ehrlichman and Henderson (2007). An independently estimated Longstaff–Schwartz exercise policy is held fixed while plain least-squares Monte Carlo is compared with linear and additive degree-one spline martingale corrections.
 
-The study considers vanilla and arithmetic-average Asian Bermudan puts under risk-neutral geometric Brownian motion. Separate simulated samples are used to learn the exercise policy, approximate its value functions, assess out-of-sample fit, and evaluate the estimators through repeated pricing runs. Matched binomial-tree references for vanilla contracts and a separate sensitivity analysis across independently trained models complement comparisons of sampling variance and computational cost.
+The study considers vanilla and arithmetic-average Asian Bermudan puts under risk-neutral geometric Brownian motion. Following the two-phase training and evaluation framework of Ehrlichman and Henderson (2007), the exercise policy and control functions are estimated independently of the pricing simulations. Separate simulated samples are used to learn the exercise policy, approximate its value functions, assess out-of-sample fit, and evaluate the estimators through repeated pricing runs. Matched binomial-tree references for vanilla contracts and a separate sensitivity analysis across independently trained models complement comparisons of sampling variance and computational cost.
 
 The results indicate that analytically tractable spline controls can substantially improve the statistical precision of fixed-policy valuation relative to simpler linear corrections. Their effectiveness depends on contract characteristics and computational overhead. Importantly, variance reduction does not by itself improve the learned exercise rule or remove its approximation error. This study provides a controlled evaluation of a simplified Ehrlichman–Henderson-inspired estimator, rather than a reproduction of the full adaptive procedure.
 
@@ -40,15 +40,15 @@ Longstaff and Schwartz [@longstaff2001] develop a widely used simulation-based a
 
 Ehrlichman and Henderson [@ehrlichman2007] address sampling variability through martingale control variates built from approximate policy-value functions. Their central theoretical result shows that an exact policy-value function would generate a perfect martingale correction, eliminating the randomness of the stopped discounted payoff. This motivates our investigation of how effectively tractable linear and additive spline approximations recover that benefit, how the gain depends on contract features and computation, and whether apparent precision remains informative when uncertainty in the initial training fit is considered. We hold an independently estimated LSM policy constant to study the variance-reduction mechanism without conflating it with changes in stopping decisions.
 
-The report first reviews the relevant regression-based stopping literature and the Ehrlichman–Henderson contribution. It then defines the pricing problem and explains how one exercise policy is fitted and frozen, derives the martingale estimator and its linear and spline implementations, and specifies the complete experimental design. The numerical findings distinguish pathwise variance reduction, confidence intervals conditional on fitted models, computational efficiency, and variation across separately trained policies.
+The report first reviews the relevant regression-based stopping literature and the Ehrlichman–Henderson contribution. It then defines the pricing problem, derives the martingale estimator and its linear and spline implementations, and specifies the complete experimental design. The numerical findings distinguish pathwise variance reduction, confidence intervals conditional on fitted models, computational efficiency, and variation across separately trained policies.
 
-# Prior approaches and the Ehrlichman–Henderson contribution
+# Least-Squares Monte Carlo and the Ehrlichman–Henderson contribution
 
-Longstaff and Schwartz [@longstaff2001] and Tsitsiklis and Van Roy [@tsitsiklis2001] established influential regression-based approaches to pricing American-style options by simulation. Longstaff–Schwartz (LSM) constructs approximate stopping decisions by working backward from simulated future exercise cashflows. The related Tsitsiklis–Van Roy (TVR) method uses fitted dynamic programming to approximate evolving value or continuation functions. Both help overcome the difficulty of evaluating conditional expectations across many possible exercise states, although their numerical stopping strategies remain approximations.
+Longstaff and Schwartz [@longstaff2001] and Tsitsiklis and Van Roy [@tsitsiklis2001] established influential regression-based approaches to pricing American-style options by simulation. Longstaff–Schwartz constructs approximate stopping decisions by working backward from simulated future exercise cashflows. The related Tsitsiklis–Van Roy (TVR) method uses fitted dynamic programming to approximate evolving value or continuation functions. Both help overcome the difficulty of evaluating conditional expectations across many possible exercise states, although their numerical stopping strategies remain approximations.
 
 Ehrlichman and Henderson [@ehrlichman2007] focus on improving the computational efficiency of such simulation-based pricing. Their key insight is that the discounted innovations of a policy-value process produce a martingale whose stopped value can be used as a control variate. Subtracting this control from the realized discounted payoff preserves the expected value of a given exercise policy while potentially reducing variance. When the policy-value functions are exact, the stopped martingale captures all payoff fluctuations, giving an ideal zero-variance estimator. The paper uses adaptive regression splines to approximate the relevant value functions while retaining tractable conditional expectations. It also investigates a broader methodology involving improved stopping decisions and martingale-dual bounds.
 
-The present work studies the fixed-policy martingale-control mechanism at the center of this approach. Conventional LSM supplies one feasible exercise policy; a linear model and a restricted additive degree-one spline separately approximate its value process. Their controls are evaluated on common simulated paths. Friedman’s multivariate adaptive regression splines (MARS) [@friedman1991] provide the relevant approximation context, but the present spline uses a simpler, predetermined basis. The complete adaptive and policy-improving extensions of Ehrlichman–Henderson are not part of this controlled comparison; their implications are considered in the limitations.
+The present work studies the fixed-policy martingale-control mechanism at the center of this approach. Conventional LSM supplies one feasible exercise policy; a linear model and a restricted additive degree-one spline separately approximate its value process. Their controls are evaluated on common simulated paths. Friedman’s multivariate adaptive regression splines (MARS) [@friedman1991] provide the relevant approximation context, but the present spline uses a simpler, predetermined basis. The complete adaptive and policy-improving extensions of Ehrlichman–Henderson are not part of this controlled comparison. Their implications are considered in the limitations.
 
 # Option pricing and optimal exercise policy
 
@@ -64,7 +64,7 @@ S_{k+1}=S_k\exp\!\left[
 \qquad Z_{k+1}\stackrel{\mathrm{iid}}{\sim}N(0,1).
 $$
 
-Here $r$ is the continuously compounded risk-free rate, assuming zero dividend yield, $\sigma$ volatility, and $\mathcal F_k$ information available at date $t_k$. Consequently, $\mathbb E[S_{k+1}\mid\mathcal F_k]=S_ke^{r\Delta}$. A vanilla put with strike $K$ has immediate payoff $g_k(X_k)=(K-S_k)^+$, where $z^+=\max(z,0)$. A European put is exercisable only at maturity. An American put permits exercise at any time, whereas a Bermudan put permits exercise only at a finite set of predetermined dates. The Bermudan formulation retains the exercise-versus-continuation decision in a discrete-time setting suitable for backward induction and simulation.
+Here $r$ is the continuously compounded risk-free rate, assuming zero dividend yield, $\sigma$ volatility, and $\mathcal F_k$ information available at date $t_k$. Consequently, $\mathbb E[S_{k+1}\mid\mathcal F_k]=S_ke^{r\Delta}$. A vanilla put with strike $K$ has immediate payoff $g_k(X_k)=(K-S_k)^+$, where $z^+=\max(z,0)$. An American put permits exercise at any time, whereas a Bermudan put permits exercise only at a finite set of predetermined dates. The Bermudan formulation retains the exercise-versus-continuation decision in a discrete-time setting suitable for backward induction and simulation.
 
 For an arithmetic-average Asian put, the exercise payoff depends on a running average of the monitored prices,
 
@@ -100,7 +100,7 @@ At an eligible date, exercise is optimal precisely when its immediate payoff is 
 
 ## Estimating the Longstaff–Schwartz exercise policy
 
-An exercise policy is a family of date-dependent decision functions $\pi=(\pi_k)$. For each eligible date and observed state, $\pi_k(X_k)$ specifies either exercise or continuation. When the same policy is applied to different simulated paths, their states differ and their realized*stopping dates can therefore differ. For example, two paths following identical regression-based rules might trigger exercise at different months because one reaches the exercise region before the other.
+An exercise policy is a family of date-dependent decision functions $\pi=(\pi_k)^m_{k=0}$. For each eligible date and observed state, $\pi_k(X_k)$ specifies either exercise or continuation. When the same policy is applied to different simulated paths, their states differ and their realized*stopping dates can therefore differ. For example, two paths following identical regression-based rules might trigger exercise at different months because one reaches the exercise region before the other.
 
 A given feasible policy induces a stopping time $\tau^\pi$ and the discounted payoff $Y^\pi=e^{-rt_{\tau^\pi}}g_{\tau^\pi}(X_{\tau^\pi})$. Its value is $L_0^\pi=\mathbb E[Y^\pi\mid\pi]$. Conditional on the learned rule, $L_0^\pi\leq V_0$: an admissible policy cannot have a greater expected value than the optimal stopping strategy. The inequality concerns expectations; a noisy sample mean of $Y^\pi$ can exceed $V_0$ in an individual experiment.
 
@@ -117,7 +117,7 @@ e^{-r\Delta}CF_{k+1,i}-B_k(X_{k,i})^\top\beta
 \right]^2,
 $$
 
-where $CF_{k+1,i}$ denotes the path's selected future cashflow expressed in date-$k+1$ units. For the vanilla put, the regression basis is $B_k=(1,x,x^2)^\top$ with normalized stock price $x=S_k/K$. For the Asian put it is $B_k=(1,x,u,x^2,u^2,xu)^\top$, where $u=A_k/K$. Thus the fitted continuation surface may depend on the average as well as the spot, but it remains distinct from the realized payoff. The regression estimates **continuation value**, not the exercise payoff or the final option price. At an eligible nonterminal date, the fitted policy exercises when
+where $CF_{k+1,i}$ denotes the path's selected future cashflow expressed in date-$k+1$ units. For the vanilla put, the regression basis is $B_k=(1,x,x^2)^\top$ with normalized stock price $x=S_k/K$. For the Asian put it is $B_k=(1,x,u,x^2,u^2,xu)^\top$, where $u=A_k/K$. Thus the fitted continuation surface may depend on the average as well as the spot, but it remains distinct from the realized payoff. The regression estimates continuation value, not the exercise payoff or the final option price. At an eligible nonterminal date, the fitted policy exercises when
 
 $$
 g_k(X_k)>0
@@ -127,7 +127,9 @@ $$
 
 otherwise it continues. Backward cashflow recursion substitutes the earlier exercise payoff wherever this decision selects exercise and carries the later cashflow backward otherwise. At maturity exercise is forced. If time-zero exercise is permitted, its deterministic immediate payoff is compared with the estimated continuation value without trying to regress on the same initial state repeated across paths.
 
-We then fit this policy once per contract scenario on an independent set of policy-training paths. The backward regressions produce a collection of date-specific coefficient vectors $\{\widehat\beta_k\}$. We then freeze the policy by retaining these fitted coefficients and the associated decision rule without updating them during subsequent value fitting or pricing. Each new pricing path is evaluated forward, starting at the first eligible date. Its current state is inserted into the stored continuation regression, compared with the actual immediate payoff, and the process continues until the first exercise decision or maturity. Thus the stopping index $\tau_i^\pi$ is still path dependent, even though the decision rule is shared.
+The separation between exercise-policy estimation and independent pricing evaluation follows the two-phase procedure of Ehrlichman and Henderson [@ehrlichman2007, Section 4.2, Algorithms 1–2]. In the first phase, the paper estimates stopping rules and constructs approximate martingale controls using simulated training paths. In the second phase, the fitted stopping strategy and control functions are applied to newly simulated, independent paths to estimate option values. This separation enables out-of-sample evaluation of the learned strategy without re-estimating its decision functions on the pricing paths. The resulting estimator can therefore be analyzed conditionally on the fitted policy. Our implementation adopts this principle but simplifies the first phase by fitting a conventional Longstaff–Schwartz exercise policy first, while the linear and spline control functions are estimated separately, rather than incorporating the martingale correction into the stopping-policy regression as in the original paper.
+
+Specifically, we fit the LSM policy once per contract scenario using an independent sample of policy-training paths. The backward regressions produce a collection of date-specific coefficient vectors $\{\widehat\beta_k\}$, which are then held fixed throughout subsequent value-function fitting and pricing. On each new pricing path, the previously estimated continuation functions are evaluated forward at the observed states, and exercise occurs at the first eligible date satisfying the fitted exercise condition, or at maturity otherwise. Hence, freezing the policy fixes the state-dependent decision rules rather than the realized exercise dates: the stopping index $\tau_i^\pi$ remains path-specific even though the regression coefficients are shared across all pricing paths.
 
 The discounted payoff on a fresh path is
 
@@ -135,7 +137,7 @@ $$
 Y_i=e^{-rt_{\tau_i^\pi}}g_{\tau_i^\pi}(X_{\tau_i^\pi}).
 $$
 
-This is the actual option payoff at the realized exercise date—not a payoff predicted by the fitted regression. The regression coefficients decide when to exercise, and the contract payoff specifies how much is received. Within one pricing replication, all three estimators considered below use identical simulated states, exercise decisions, stopping indices, and raw payoffs $Y_i$. They differ only in whether and how that payoff is corrected.
+This is the actual option payoff at the realized exercise date. The regression coefficients decide when to exercise, and the contract payoff specifies how much is received. Within one pricing replication, all three estimators considered below use identical simulated states, exercise decisions, stopping indices, and raw payoffs $Y_i$. They differ only in whether and how that payoff is corrected.
 
 Freezing the rule is essential for interpreting the comparison. The learned policy introduces exercise-policy approximation error, because it need not reproduce the optimal stopping boundary. Even if that policy is held fixed, its realized discounted payoffs vary across independent simulated paths, creating Monte Carlo sampling error. The martingale control variates studied next target the latter source of error. Allowing each estimator to refit a different policy would confound changes in expected payoff caused by exercise decisions with changes in sampling variance. The independent fixed-policy design isolates the variance-reduction effect. The precise simulation budgets and replication counts are specified in Section 6.
 
@@ -143,7 +145,7 @@ Freezing the rule is essential for interpreting the comparison. The learned poli
 
 ## Stopped-martingale control variate and its justification
 
-Fix the LSM exercise policy $\pi$ constructed in Section 4. The statistical target is now $L_0^\pi$, the expected discounted payoff under this rule. Plain Monte Carlo averages realizations of $Y^\pi$; the objective of a control variate is to replace each realization with another random variable that has the same expectation but lower variance. This requires an approximation $h_k(X_k)$ to the value, expressed in date-$k$ currency units, of following the frozen policy from state $X_k$. The ideal policy-value function is
+Fix the LSM exercise policy $\pi$ constructed in Section 4. The statistical target is now $L_0^\pi$, the expected discounted payoff under this rule. Plain Monte Carlo averages realizations of $Y^\pi$. We want the control variate to replace each realization with another random variable that has the same expectation but lower variance. Consider an approximation $h_k(X_k)$ to the value, expressed in date-$k$ currency units, of following the frozen policy from state $X_k$. The ideal policy-value function is
 
 $$
 v_k^\pi(x)=\mathbb E\!\left[
@@ -154,7 +156,7 @@ $$
 
 where $\tau_k^\pi$ denotes the exercise time selected by the policy when followed from date $k$. This is distinct from the LSM continuation approximation $\widehat C_k$, which was used to choose the policy. The function $h_k$ need only approximate this policy value to be a potentially useful control.
 
-The stopped-martingale construction of Ehrlichman and Henderson [@ehrlichman2007] uses the discounted *one-step innovation* of $h_k$:
+The stopped-martingale construction of Ehrlichman and Henderson uses the discounted one-step innovation of $h_k$:
 
 $$
 \Delta M_k=e^{-rt_k}\left[
@@ -187,7 +189,7 @@ The corrected payoff would then be constant and the variance would be zero. With
 
 ## Linear policy-value control
 
-The simpler control approximates the fixed-policy value by an affine function of normalized state variables. Write $x_k=S_k/K$ for stock price divided by strike and $u_k=A_k/K$ for the Asian running average divided by strike. The nonterminal fitted functions have the form
+The simpler control approximates the fixed-policy value by an affine function of normalized state variables. Write $x_k=\frac{S_k}{\mathcal{K}}$ for stock price divided by strike $\mathcal{K}$ and $u_k=\frac{A_k}{\mathcal{K}}$ for the Asian running average divided by strike $\mathcal{K}$. The nonterminal fitted functions have the form
 
 $$
 h_k^{\mathrm{lin}}(x)=a_k+b_kx
@@ -196,7 +198,7 @@ h_k^{\mathrm{lin}}(x,u)=a_k+b_kx+\eta_ku
 \quad\text{for Asian puts}.
 $$
 
-The coefficients are estimated from realized future payoffs generated by **following the already fixed exercise policy** from each date. They are not the continuation-regression coefficients from Section 4.2. The linear form is interpretable and its conditional expectation under GBM is explicit. For a nonterminal vanilla date, in particular,
+The coefficients are estimated from realized future payoffs generated by following the already fixed exercise policy from each date. They are not the continuation-regression coefficients from Section 4.2. The linear form is interpretable and its conditional expectation under GBM is explicit. For a nonterminal vanilla date, in particular,
 
 $$
 \Delta M_k^{\mathrm{lin}}
@@ -204,7 +206,7 @@ $$
 \left(S_k-S_{k-1}e^{(r-q)\Delta}\right).
 $$
 
-For an Asian date, the running-average recursion shows that the coefficient on the stock-price innovation becomes $(b_k+\eta_k/k)/K$. At the first monitoring date, spot and average coincide and hence provide only one effective coordinate. At maturity the policy value equals the known payoff, so both control families use the exact terminal payoff rather than an estimated regression.
+For an Asian date, the running-average recursion shows that the coefficient on the stock-price innovation becomes $(b_k+\frac{\eta_k}{k})/K$. At the first monitoring date, spot and average coincide and hence provide only one effective coordinate. At maturity the policy value equals the known payoff, so both control families use the exact terminal payoff rather than an estimated regression.
 
 A linear approximation captures a single global slope in each coordinate. This can remove variation tied to approximately linear changes in policy value, but puts have nonlinear exposures near the strike and exercise regions. A spline with several local slope changes may therefore better approximate the value process and produce a stronger martingale correction.
 
@@ -221,9 +223,9 @@ b^-_{k,d,\ell}(c_{k,d,\ell}-x_d)^+
 \right].
 $$
 
-Here $k$ denotes the date, $d$ the normalized state coordinate, $\ell$ the knot index, and $c_{k,d,\ell}$ the knot location. The right hinge $(x_d-c)^+$ vanishes below the knot and increases linearly above it; the left hinge $(c-x_d)^+$ does the reverse. The weights $b^+$ and $b^-$ may have either sign. The hinge terms are degree one because each is piecewise linear, and additive because spot and running-average contributions are summed rather than multiplied together. Multiple knots let the fitted function change slope across state regions. The precise knot locations and fitting rules are specified in Section 6.
+Here $k$ denotes the date, $d$ the normalized state coordinate, $\ell$ the knot index, and $c_{k,d,\ell}$ the knot location. The right hinge $(x_d-c)^+$ vanishes below the knot and increases linearly above it; the left hinge $(c-x_d)^+$ does the reverse. The weights $b^+$ and $b^-$ may have either sign. The hinge terms are degree one because each is piecewise linear, and additive because spot and running-average contributions are summed rather than multiplied together. Multiple knots let the fitted function change slope across state regions.
 
-These hinges are attractive because their one-step conditional expectations are analytic under GBM. For a spot threshold $H>0$, given $S_k=s$, define
+The one-step conditional expectations of these hinge functions are analytic under GBM. For a spot threshold $H>0$, given $S_k=s$, define
 
 $$
 F=se^{(r-q)\Delta},\qquad
@@ -281,7 +283,7 @@ The empirical study considers six Bermudan put scenarios under the risk-neutral 
 
 : Parameters of the six risk-neutral put-option scenarios. {#tbl-contracts}
 
-The vanilla configurations compare both volatility and moneyness while keeping the contract type and monthly exercise structure unchanged. The two Asian strikes probe a path-dependent payoff whose value depends on stock price and running average. Each scenario is priced using plain Monte Carlo, a linear martingale control, and an additive spline martingale control. For vanilla puts, a matched Cox–Ross–Rubinstein (CRR) binomial tree [@coxrossrubinstein1979] provides a numerical optimal-Bermudan reference. Trees with 1,200 and 2,400 internal steps permit exercise only on the same monthly dates, allowing a like-for-like comparison of the feasible-policy values with the optimal-stopping benchmark.
+The vanilla configurations compare both volatility and moneyness while keeping the contract type and monthly exercise structure unchanged. The two Asian strikes probe a path-dependent payoff whose value depends on stock price and running average. Each scenario is priced using plain Monte Carlo, a linear martingale control, and an additive spline martingale control. For vanilla puts, a matched Cox–Ross–Rubinstein (CRR) binomial tree [@coxrossrubinstein1979] provides a numerical optimal-Bermudan reference.
 
 ## Policy fitting, value fitting, validation, and pricing replications
 
@@ -298,7 +300,7 @@ All three estimators share paired paths within a replication, so the only differ
 
 ## Performance measures and statistical interpretation
 
-For pricing replication $r$, the **pathwise variance-reduction factor** is
+For pricing replication $r$, the pathwise variance-reduction factor is
 
 $$
 \mathrm{VRF}_r=
@@ -306,7 +308,7 @@ $$
 {\widehat{\operatorname{Var}}(Y_{r,i}-M_{\tau,r,i})}.
 $$
 
-The reported factor is the median across the 30 within-replication VRFs at a given path count. A factor of 152.42 means 152.42-fold lower per-path payoff variance; for an identical path count, the corresponding Monte Carlo standard error is smaller by $\sqrt{152.42}\approx12.35$. These ratios describe dispersion, not changes in the expected fixed-policy value. Within each replication, the pathwise Monte Carlo standard error is estimated using the sample standard deviation of the method's adjusted payoffs divided by $\sqrt N$.
+The reported factor is the median across the 30 within-replication VRFs at a given path count. These ratios describe dispersion, not changes in the expected fixed-policy value. Within each replication, the pathwise Monte Carlo standard error is estimated using the sample standard deviation of the method's adjusted payoffs divided by $\sqrt N$.
 
 The reported mean price is the average of the 30 independent pricing estimates. Its 95% interval is a Student-$t$ interval based on the empirical standard deviation of those 30 replication means, divided by $\sqrt{30}$, using 29 degrees of freedom. Paired differences between each control and plain estimation are calculated from the matched replication estimates. The resulting intervals describe pricing uncertainty conditional on the one frozen training fit. They do not, by themselves, incorporate uncertainty from fitting a new stopping policy or control approximation.
 
@@ -330,7 +332,7 @@ A separate, already completed sensitivity study addresses variation in the train
 
 ## Main comparison of estimators
 
-@tbl-main reports all six scenarios at $N=20{,}000$, with mean price across thirty independent replications and median within-replication pathwise VRF. The three means in a row estimate the same fixed-policy target. Their small differences are finite-sample differences, not separate stopping policies. For example, the plain ATM 20% mean is 2.299674, while the linear and spline means are 2.292915 and 2.292810. The broad overlap and paired-difference intervals described below are compatible with the martingale centering argument; they do not prove unbiasedness from a finite set of replications.
+@tbl-main compares plain LSMC with linear and additive spline martingale control variates across six Bermudan put scenarios. The reported option values are averages over 30 independent pricing replications with $N=20{,}000$ paths each, while the variance-reduction factors (VRFs) are the medians of the corresponding within-replication variance ratios. All estimators evaluate the same frozen LSM exercise policy, so differences in their estimated prices arise from Monte Carlo sampling rather than changes in the stopping rule.
 
 | Scenario | Plain mean | Linear mean | Spline mean | Linear median VRF | Spline median VRF |
 |:--|--:|--:|--:|--:|--:|
@@ -343,80 +345,89 @@ A separate, already completed sensitivity study addresses variation in the train
 
 : Mean estimated fixed-policy value across 30 replications and median pathwise VRF at $N=20{,}000$. The medians aggregate the 30 within-replication sample variance ratios. {#tbl-main}
 
-For the four vanilla cases, the linear control has median VRFs from 1.92 to 3.47, whereas the spline has factors from 38.60 to 152.42. For the two Asian cases, the linear factors are 2.16 and 15.41 and the spline factors are 94.36 and 75.27. Thus the flexible control is substantially stronger in these tested cases, but the improvement is not uniform across contracts. A VRF of 152.42 means that the adjusted pathwise variance is about $1/152.42$ of the plain variance, and the corresponding same-$N$ standard error is smaller by a factor of $\sqrt{152.42}\approx12.35$.
+The spline control achieves substantially greater variance reduction than the linear control in every scenario. For the vanilla puts, spline VRFs reach 152.42 and 151.85 under the at-the-money cases with 20% and 40% volatility, respectively, and 151.45 for the in-the-money case. By contrast, the linear control produces comparatively modest VRFs between 1.92 and 3.47. This difference is consistent with the greater flexibility of piecewise-linear hinges, which can approximate changes in the slope of the policy-value function that a single linear term cannot capture.
 
-The table's median is a summary of the thirty replication-specific variance ratios, not a ratio computed from the across-replication price standard deviations. It describes the typical within-replication variance change and can conceal variation among replications. The price means and their Student-t intervals are therefore reported separately rather than inferred from the median VRF. Likewise, a large VRF is evidence about precision for a fixed fitted policy, not about whether its mean is close to an optimal value or whether every individual replication will have the same gain.
+An interesting exception to the otherwise stable vanilla performance is the out-of-the-money put, for which the spline VRF declines to 38.60. A possible explanation is that out-of-the-money options have a larger proportion of paths with zero or small exercise payoffs, while economically important payoff variation is concentrated among paths entering the exercise region. Since the spline knots are determined from unconditional training-state quantiles, they may provide less resolution in the relatively less frequently visited states that drive these payoffs. This interpretation is consistent with the observed reduction in effectiveness, although the experiment does not directly isolate the underlying mechanism. Importantly, a VRF of 38.60 still represents substantial variance reduction.
 
-@fig-vrf shows all six scenarios and makes the difference in scale between the linear and spline controls visible. The additive hinges can represent multiple slope changes in state-dependent policy value, unlike a single global linear slope. That flexibility is consistent with the observed stronger controls; this comparison does not isolate flexibility as a causal mechanism, since models also differ in parameterization and fitted coefficients. The OTM vanilla case has a smaller spline VRF, approximately 39, than the other vanilla cases near 150. It remains a large reduction, but it is a meaningful moneyness sensitivity. The observed contrast does not establish a causal explanation for weaker out-of-the-money performance.
+The arithmetic-average Asian options provide further evidence of the spline control's effectiveness under path dependence. The spline achieves VRFs of 94.36 for $K=95$ and 75.27 for $K=115$, compared with linear-control factors of 2.16 and 15.41. The relatively strong linear performance at the higher strike may reflect the greater importance of approximately linear payoff behavior when the running average remains below the strike over much of the simulated state distribution. Nevertheless, the spline continues to remove considerably more pathwise variation in both Asian cases.
 
-![Median pathwise variance-reduction factors for the six scenarios at $N=20{,}000$. Each point is the median across 30 paired pricing replications; the horizontal axis is logarithmic and shows the factor itself.](../presentation/assets/vrf_main.png){#fig-vrf width=92% fig-pos="H"}
-
-The two Asian means also illustrate why central estimates and controls must be interpreted separately. At strike 95, the plain, linear, and spline means are 2.741559, 2.744501, and 2.739672; at strike 115 they are 15.890299, 15.894670, and 15.896035. The paired spline-minus-plain 95% intervals include zero for Asian $K=95$, $[-0.01466,0.01088]$, and Asian $K=115$, $[-0.02067,0.03214]$. The ATM 20% vanilla paired interval likewise includes zero, $[-0.01403,0.00030]$. This is consistent with common-target martingale corrections, but not proof of unbiasedness.
+Overall, the results suggest that flexible approximations to the frozen-policy value function can substantially improve martingale control-variate effectiveness across different payoff structures. The magnitude of the improvement depends on the contract's state dependence and moneyness, rather than being uniform across scenarios. These VRFs describe gains in estimation precision; they do not establish a corresponding improvement in the optimality of the underlying exercise policy.
 
 ## Pricing size, volatility, and moneyness
 
-@fig-size compares the existing median VRFs for the four vanilla contracts at 5,000 and 20,000 pricing paths. Spline factors remain broadly similar across the two sample sizes: around 150 for ATM volatility 20%, ATM volatility 40%, and ITM; around 39 for OTM. This pattern supports stability over the two evaluated values of $N$, not invariance for all sample sizes or contracts. VRF is a ratio of per-path variances, so it can remain similar as $N$ changes even while the standard error of the mean declines at the familiar $N^{-1/2}$ rate. The ATM-volatility comparison and the ITM/OTM cases are controlled scenario contrasts, but they do not constitute a broad robustness analysis over market parameters.
+| Scenario | Linear, $N=5{,}000$ | Linear, $N=20{,}000$ | Spline, $N=5{,}000$ | Spline, $N=20{,}000$ |
+|:--|--:|--:|--:|--:|
+| Vanilla ATM, $\sigma=20\%$ | 2.58 | 2.61 | 151.88 | 152.42 |
+| Vanilla ATM, $\sigma=40\%$ | 2.52 | 2.51 | 150.01 | 151.85 |
+| Vanilla ITM, $S_0=36$ | 3.44 | 3.47 | 150.17 | 151.45 |
+| Vanilla OTM, $S_0=44$ | 1.93 | 1.92 | 38.75 | 38.60 |
+| Arithmetic Asian, $K=95$ | 2.18 | 2.16 | 94.93 | 94.36 |
+| Arithmetic Asian, $K=115$ | 16.27 | 15.41 | 76.20 | 75.27 |
+
+: Median pathwise variance-reduction factors across 30 pricing replications for each scenario and pricing sample size. {#tbl-sensitivity}
 
 ![Vanilla median VRF at 5,000 and 20,000 pricing paths for the tested volatility and moneyness scenarios. Points are medians over 30 pricing replications at each $N$; both panels use logarithmic VRF axes.](../results/core_20261118/figures/vrf_vanilla_by_size_volatility.png){#fig-size width=96% fig-pos="H"}
 
-The larger raw sample reduces Monte Carlo error in each estimator, but it does not improve the LSM decision coefficients because the policy-training paths remain fixed at 20,000 per scenario. Similarly, increasing the count of pricing replications sharpens a conditional estimate of the fixed-policy mean without sampling new policies. The design therefore separates two statements: a control can be consistently effective across the two evaluated $N$ values, while uncertainty over training and policy construction remains incompletely represented by the main intervals.
+To examine the sensitivity of variance reduction to simulation budget and contract characteristics, @tbl-sensitivity and @fig-size compare the median VRFs obtained from 30 independent replications at $N=5{,}000$ and $N=20{,}000$ pricing paths. The fitted exercise policy and control functions are held unchanged between the two pricing sizes.
+
+The results show that increasing the pricing sample size has little effect on the relative variance-reduction performance of either control. For example, the at-the-money vanilla spline VRF increases only from 151.88 to 152.42 in the 20% volatility case, while the corresponding Asian $K=95$ factors are 94.93 and 94.36. Similar stability is observed across the remaining scenarios. This is consistent with the fact that VRF measures the ratio of pathwise payoff variances, rather than the total number of simulated paths. Increasing $N$ from 5,000 to 20,000 reduces the Monte Carlo standard error of either estimator by approximately one-half, but does not materially change the relative effectiveness of the fitted controls.
+
+Volatility and moneyness exhibit different patterns. Increasing volatility from 20% to 40% in the at-the-money vanilla case leaves spline effectiveness nearly unchanged, with VRFs remaining around 150 under both pricing sizes. This indicates relatively stable performance across the two volatility levels considered. In contrast, moneyness produces a more pronounced difference: the spline VRF remains approximately 150 for the in-the-money case but falls to around 39 for the out-of-the-money case. Thus, within the tested scenarios, moneyness appears more influential than the change in volatility.
+
+The Asian results further demonstrate that the spline's advantage extends beyond vanilla payoffs, although linear-control effectiveness varies considerably with the strike. Taken together, these comparisons suggest that the main determinant of control-variate performance is the quality of the fitted approximation to the relevant policy-value function, rather than the size of the subsequent pricing simulation.
+
+An additional sensitivity analysis using five independently trained policy and control-function fits supports the persistence of large spline variance reductions. Across these fits, median spline VRFs range from approximately 37.65 to 170.96 for vanilla contracts and from 75.48 to 95.63 for Asian contracts. These results provide a limited robustness check against training-sample variation, while the main pricing comparisons remain conditional on a single fitted model.
 
 ## Conditional precision and the fixed-policy gap
 
-Although the martingale control variate substantially reduces sampling variance, greater statistical precision does not necessarily imply greater pricing accuracy. This distinction becomes apparent when comparing the estimated fixed-policy value against an approximate optimal Bermudan benchmark.
+Although martingale control variates substantially reduce Monte Carlo sampling variance, improved statistical precision does not necessarily imply greater accuracy relative to the optimal option value. This distinction is illustrated by the at-the-money vanilla put with $S_0=K=40$ and $\sigma=20\%$.
 
-For the at-the-money vanilla put with $S_0=K=40$ and $\sigma=20\%$, the spline control produces a mean estimate of $2.292810$ with a 95% confidence interval of $[2.292133,2.293486]$. By comparison, a Cox–Ross–Rubinstein (CRR) binomial tree [@coxrossrubinstein1979], allowing exercise on the same monthly dates, gives an approximate optimal Bermudan value of $2.297126$.
-
-The spline estimate has a substantially narrower confidence interval than plain LSMC, yet its interval lies below the optimal-value benchmark. This discrepancy reflects the distinction between the expected payoff under the learned exercise policy and the optimal stopping value. The martingale correction reduces the simulation noise associated with evaluating that policy but does not alter its exercise decisions or eliminate policy approximation error.
+At $N=20{,}000$, plain LSMC produces a mean estimate of $2.299674$ with a 95% confidence interval of $[2.292421,2.306928]$, whereas the spline control yields $2.292810$ with a considerably narrower interval of $[2.292133,2.293486]$. A matched monthly-exercise Cox–Ross–Rubinstein benchmark [@coxrossrubinstein1979] gives an approximate optimal Bermudan value of $2.297126$. As illustrated in @fig-atm, the spline interval lies entirely below this benchmark despite its substantially smaller sampling uncertainty.
 
 ![ATM vanilla put, $S_0=K=40$, $\sigma=20\%$, monthly exercise. Points show mean fixed-policy prices and bars show 95% Student-$t$ intervals across 30 pricing replications at $N=20{,}000$; the dashed line is the same-grid 2,400-step monthly Bermudan CRR price.](../presentation/assets/atm20_price.png){#fig-atm width=91% fig-pos="H"}
 
-The spline's narrow interval is evidence of low sampling variation around the fitted policy's expected payoff. It is not evidence that the control created a negative bias, because conditional martingale centering leaves the target unchanged. Nor does an interval below the optimal monthly Bermudan reference contradict the feasible-policy lower-bound property: a fixed policy can have a lower expectation than the optimum, and an individual noisy plain estimate can exceed that benchmark. The observed gap is a policy-value difference, not a failure of the variance-reduction estimator. Finally, the interval is conditional on one policy and value fit; it is not a confidence interval for the optimal Bermudan price and does not include full training uncertainty.
+The discrepancy is consistent with the exercise-policy approximation gap: both Monte Carlo estimators target the value of the same feasible LSM policy rather than the optimal stopping value. The martingale correction preserves that expected policy value while reducing its estimation variance. Furthermore, the reported confidence intervals are conditional on the fitted policy and control functions; they do not represent uncertainty over independently trained policies. The five-fit sensitivity analysis reinforces this distinction, as only 15 of the 18 original scenario-method mean estimates lie within their corresponding five-fit sensitivity intervals. This comparison is descriptive rather than a formal coverage test.
 
 ## CPU-adjusted efficiency
 
-| Scenario | Linear CPU efficiency | Spline CPU efficiency | Spline median VRF |
-|:--|--:|--:|--:|
-| Vanilla ATM, $\sigma=20\%$ | 1.38 | 18.48 | 152.42 |
-| Vanilla ATM, $\sigma=40\%$ | 1.43 | 19.18 | 151.85 |
-| Vanilla ITM, $S_0=36$ | 2.18 | 18.47 | 151.45 |
-| Vanilla OTM, $S_0=44$ | 1.18 | 4.32 | 38.60 |
-| Arithmetic Asian, $K=95$ | 1.18 | 9.77 | 94.36 |
-| Arithmetic Asian, $K=115$ | 8.91 | 8.10 | 75.27 |
+| Scenario | Linear CPU efficiency | Spline CPU efficiency
+|:--|--:|--:|
+| Vanilla ATM, $\sigma=20\%$ | 1.38 | 18.48
+| Vanilla ATM, $\sigma=40\%$ | 1.43 | 19.18
+| Vanilla ITM, $S_0=36$ | 2.18 | 18.47
+| Vanilla OTM, $S_0=44$ | 1.18 | 4.32
+| Arithmetic Asian, $K=95$ | 1.18 | 9.77
+| Arithmetic Asian, $K=115$ | 8.91 | 8.10
 
-: Aggregate CPU-adjusted efficiency and spline VRF at $N=20{,}000$. An efficiency ratio above one favors the control in the measured aggregate variance-cost trade-off{#tbl-cpu}
+: Aggregate CPU-adjusted efficiency at $N=20{,}000$. Ratio above one favors the control {#tbl-cpu}
 
-![Aggregate CPU-adjusted variance-cost efficiency at $N=20{,}000$, with training cost included. Each point is the aggregate ratio across 30 paired replications; the log axis displays the ratio, and values above one favor the control under this cost criterion.](../presentation/assets/cpu_efficiency.png){#fig-cpu width=93% fig-pos="H"}
+![Aggregate CPU-adjusted variance-cost efficiency at $N=20{,}000$. Each point is the aggregate ratio across 30 paired replications; the log axis displays the ratio, and values above one favor the control under this cost criterion.](../presentation/assets/cpu_efficiency.png){#fig-cpu width=93% fig-pos="H"}
 
-The aggregate CPU-adjusted efficiency includes measured pricing work and allocated policy/value training costs. As reported in @tbl-cpu, the spline ratios are 18.48 for the ATM 20% vanilla case and 9.77 for Asian $K=95$. These figures say that, under the measured variance-cost ratio, the adjusted estimator yields a better variance-versus-CPU trade-off than plain estimation. They are not literal speedups, and they depend on the clock resolution, platform, and allocation convention. The plotted log axis in @fig-cpu is only a scale for the ratio values.
+Variance reduction alone does not determine computational efficiency, since more flexible control functions require additional estimation and evaluation work. Table @tbl-cpu reports aggregate CPU-adjusted efficiency ratios that account for both the reduction in payoff variance and measured computational costs, including allocated training expenses.
 
-The higher-strike Asian case is an informative exception. Its linear VRF is 15.41 and spline VRF is 75.27, but the linear CPU-adjusted efficiency is 8.91 compared with 8.10 for the spline. The spline removes substantially more variance, yet the additional fit and evaluation work changes the cost-adjusted ordering slightly. A more nearly linear relation between fitted value and state at this strike is one plausible explanation for the linear control's competitive cost, but it was not tested as a causal mechanism. Moreover, the difference is small relative to uncertainty in coarse, hardware-specific timings. The result cautions against selecting a control using VRF alone when computational cost is part of the objective.
+The spline control exhibits favorable CPU-adjusted efficiency in most scenarios. For example, the efficiency ratios reach 18.48 for the at-the-money vanilla put with 20% volatility and 9.77 for the Asian put with $K=95$, substantially exceeding the corresponding linear-control values. These results indicate that the spline's statistical gains generally compensate for its additional computational burden.
 
-## Independent training fits and numerical checks
+The higher-strike Asian put provides an instructive exception. Although the spline achieves a considerably greater VRF of 75.27 compared with 15.41 (@tbl-sensitivity) for the linear control, its CPU-adjusted efficiency is slightly lower, at 8.10 versus 8.91. The spline offers approximately 4.9 times the variance-reduction factor of the linear control, but its measured allocated computational cost is approximately 5.4 times as large. Consequently, the additional variance reduction is insufficient to offset the additional computational expense under the adopted efficiency criterion.
 
-The separate training-sensitivity study uses five independently seeded policy/value fits for each scenario, each with 20,000 policy-training paths, 20,000 value-fitting paths, and 5,000 validation paths. Each fit is followed by five 20,000-path pricing replications. The fit, not each of its five nested pricing replications, is the top independent unit for between-fit summaries. The median spline VRFs across those fits are approximately 156.98, 170.96, 149.81, and 37.65 for the four vanilla cases and 95.63 and 75.48 for the two Asian cases. The large reductions therefore persist in this exploratory check. However, only 15 of the 18 original core scenario-method means lie inside their corresponding five-fit intervals; the exceptions are spline CV for vanilla ITM, Asian $K=95$, and Asian $K=115$.
+One possible explanation for the relatively competitive linear control is that the higher strike places a larger proportion of the relevant Asian states within the positive-payoff region, where the immediate arithmetic-average put payoff is linear in the running average. An affine approximation may therefore already capture an important component of the policy-value fluctuations, leaving a smaller incremental benefit for the more flexible spline. This remains an interpretation rather than an independently established mechanism.
 
-This comparison indicates that conditional intervals from the single-fit core can omit training variation, even when the discrepancies in price units are small. It is not a formal hypothesis test, a pure variance decomposition, or a full characterization of model-selection uncertainty. The five fits use the same modeling family and knot rule, and five independent fits provide limited precision for between-fit inference. The sensitivity therefore complements, but does not replace, the 30-replication conditional analysis.
+These findings emphasize that estimator selection should consider both statistical effectiveness and computational cost. The linear control may offer a competitive variance-cost trade-off in scenarios where a comparatively simple value approximation is already effective. Nevertheless, the differences in CPU-adjusted efficiency should be interpreted cautiously because the underlying timing measurements depend on the computing environment, clock resolution, and training-cost allocation.
 
-The numerical validation comprises 26 passing focused tests and 57 passing core diagnostic checks. The largest absolute standardized stopped-martingale mean is 2.8652, calculated with the correct path count for each replication. A six-standard-error screen is a useful numerical diagnostic; it is not proof of zero conditional mean at every state or a proof of unbiasedness. The separate value-model holdout exercise records finite training and validation MSEs. Its role is to assess out-of-sample prediction and numerical stability, rather than directly establish option-price accuracy or the final VRF.
+# Scope adaptations and Limitations
 
-# Scope adaptations and validity threats
+This study adopts the stopped-martingale control-variate framework of Ehrlichman and Henderson [@ehrlichman2007], while deliberately restricting attention to variance reduction in the valuation of a fixed exercise policy. Unlike the paper's broader adaptive methodology, we first estimate a conventional Longstaff–Schwartz stopping rule and hold it unchanged across the pricing estimators. The policy-value functions are subsequently approximated using either a linear model or an additive degree-one spline with knots determined by training-state quantiles. This simplified construction preserves analytically tractable conditional expectations but does not implement the paper's full adaptive MARS procedure, projection-based basis construction, martingale-enhanced stopping-policy regression, or dual upper-bound estimator. Consequently, our numerical comparisons isolate the effectiveness of martingale controls rather than improvements in exercise-policy optimization.
 
-The design isolates the martingale variance-reduction mechanism from the fuller method of Ehrlichman and Henderson [@ehrlichman2007]. It starts with a conventional LSM stopping policy and keeps that policy fixed across estimators. It uses additive degree-one hinges with three fixed training-quantile knots per active coordinate, rather than adaptively selecting and pruning a general MARS basis. This produces transparent one-step conditional expectations for vanilla and arithmetic-average Asian claims and a straightforward linear ablation. It does not reproduce adaptive MARS, LDA/projection directions, the paper's CV-enhanced policy fitting, its policy improvement procedures, or its martingale dual upper bound. The study also does not produce an exact Asian optimal-price benchmark.
+The experiments are conducted under risk-neutral geometric Brownian motion with constant interest rates and volatility, zero dividend yield, and discrete monthly exercise opportunities. The analysis covers four vanilla and two arithmetic-average Asian Bermudan put scenarios. Within each scenario, the fitted exercise policy and control functions remain fixed across the main independent pricing replications, ensuring that all estimators evaluate the same stopping decisions on paired simulated paths. The resulting comparisons therefore measure variance reduction conditional on the learned policy and control functions, rather than performance under repeated policy estimation or alternative market dynamics.
 
-The planned optional two-asset extension was not pursued. All results therefore apply to the six one-stock GBM scenarios and discrete monthly exercise schedules tested here. They do not establish effectiveness under jumps, stochastic volatility, correlated multi-asset baskets, alternative exercise grids, historical calibration, or general American exercise. The OTM-versus-ATM/ITM pattern is descriptive and cannot identify why the control is weaker in the OTM case. The K=115 Asian CPU ranking is also a single measured comparison, not a universal model-selection rule.
+Under these assumptions, the results support substantial reductions in Monte Carlo sampling variance from the additive spline martingale control, with effectiveness varying across contract characteristics. However, the control variate preserves the expected value of the frozen policy and does not eliminate approximation error relative to the optimal stopping value. The reported pricing confidence intervals are conditional on a single training fit, while the five-fit sensitivity analysis provides only a limited assessment of training uncertainty. Furthermore, the numerical results are specific to the tested scenarios, and CPU-adjusted efficiency depends on the measured computational environment and cost allocation. These findings should therefore be interpreted as evidence of improved fixed-policy valuation efficiency, rather than general guarantees of optimal pricing or computational superiority.
 
-There are at least three distinct uncertainty or error sources. Pricing replication uncertainty is measured conditionally on a frozen fit. Training-fit variation is explored by only five independent fits and remains imprecisely estimated. Policy approximation error is the difference between the value of the learned stopping rule and the optimal Bermudan value; it is visible against the vanilla tree reference but cannot be quantified against an exact Asian benchmark. These quantities should not be combined or relabeled as one confidence interval without a model that supports such an inference. The fixed-policy lower-bound property concerns an expectation, not every realized estimator, and does not guarantee that the finite sample lies below the reference.
-
-The additive spline basis has redundant columns because, at each knot, the difference between left and right hinges is linear. Rank and conditioning checks therefore matter; the implementation uses a small intercept-unpenalized ridge correction when necessary. The numerical diagnostics support the reported calculations in the checked configurations but cannot establish validity under arbitrary model specifications. A previous terminal-payoff scaling defect and a conditional-expectation coefficient-indexing defect were found during development and fixed before the core results were interpreted. A subsequent validator correction standardized martingale means using each row's own sample size. These documented hurdles are part of the development record, not additional evidence from a new experiment.
-
-The CRR comparison is a refined numerical reference: 1,200-to-2,400-step differences reach 0.0002963. CPU ratios depend on Windows process-clock granularity and cost allocation. Five fits do not vary basis selection or quantify total training and model uncertainty. Future work could test adaptive MARS and projection methods, CV-based policy improvement, dual bounds, richer dynamics, multi-asset contracts, and more reliable timing. None of these extensions is claimed here.
+A natural extension would be to implement the full adaptive methodology of Ehrlichman and Henderson, allowing more flexible value-function approximations and incorporating martingale controls directly into the exercise-policy estimation procedure. Such extensions could potentially improve both stopping-policy quality and estimation precision. Incorporating the paper's martingale-dual approach would additionally provide upper-bound estimates, enabling a more direct assessment of the remaining gap between feasible-policy values and optimal Bermudan prices.
 
 # Conclusion
 
-This study evaluates martingale control variates as a way to improve Monte Carlo estimates of the value of a fixed early-exercise policy. Across the tested vanilla and arithmetic-average Asian Bermudan puts, the restricted additive spline substantially reduces pathwise variance relative to plain LSMC and generally outperforms the linear control. The gains remain large across the two pricing sizes and in a small independent-training sensitivity study. CPU-adjusted comparisons show that statistical and computational rankings need not coincide: the linear control is slightly more efficient for the higher-strike Asian case despite its smaller VRF.
+This study investigates the effectiveness of martingale control variates for pricing vanilla and arithmetic-average Asian Bermudan puts, building on the framework of Ehrlichman and Henderson [@ehrlichman2007]. By evaluating linear and additive spline controls under a common, independently fitted Longstaff–Schwartz exercise policy, the experiments isolate the variance-reduction benefits of approximating the policy-value process. The results demonstrate substantial improvements in Monte Carlo precision with the spline consistently outperforms the linear control. These gains remain broadly stable across pricing sample sizes and independent training fits, although their magnitude depends on contract characteristics. CPU-adjusted efficiency comparisons further demonstrate that greater variance reduction generally translates into improved computational efficiency, but not universally.
 
-The distinction between estimating value and improving exercise decisions is fundamental. The centered martingale correction preserves the expectation under the frozen policy; it does not move the policy toward the optimal stopping boundary. The monthly CRR comparison shows that a highly precise spline estimate can still lie below the optimal vanilla Bermudan reference because the policy is suboptimal. In sum, the experiments support the practical value of analytically tractable spline martingale controls in these tested settings while preserving the limits of an EH-inspired fixed-policy comparison. They do not establish universal performance, an optimal policy, a full reproduction of Ehrlichman and Henderson's adaptive method, or an exact Asian Bermudan price.
+The findings support the central insight of Ehrlichman and Henderson: approximations to the policy-value function can be used to construct analytically tractable martingale controls that substantially reduce simulation noise without changing the expected payoff under a given stopping rule. Our contribution is to demonstrate this mechanism through a simplified spline implementation and controlled comparisons across vanilla and path-dependent contracts. While the resulting precision does not eliminate approximation error in the underlying exercise policy, it offers a practical means of evaluating a learned policy more efficiently. The central conclusion is that martingale control variates can substantially improve the precision and computational efficiency of simulation-based early-exercise option valuation, even without implementing the full adaptive methodology of Ehrlichman and Henderson.
 
 # Bibliography {.unnumbered}
 
@@ -426,3 +437,7 @@ The distinction between estimating value and improving exercise decisions is fun
 
 ::: {#refs}
 :::
+
+# Declaration of Generative AI Use {.unnumbered}
+
+Generative AI tools, including OpenAI ChatGPT and AI-assisted coding agents, were used as supplementary research and writing aids during this project. Their assistance included identifying relevant literature for further verification, discussing methodological alternatives, supporting code development, debugging and computational optimization, and reviewing mathematical notation. AI tools also assisted with manuscript organization, phrasing, grammar, and editorial refinement. Suggestions, references, code, and analytical outputs generated with AI assistance were subject to the author's review, verification, and revision, as well as supervisory review and feedback where applicable. The research objectives, final mathematical formulations, modelling choices, experimental design, interpretation of results, and conclusions remained under the author's independent direction and judgment. The author retains full responsibility for the accuracy, originality, and academic integrity of the paper, computational analyses, and submitted work.
