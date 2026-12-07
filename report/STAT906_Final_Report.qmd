@@ -47,50 +47,94 @@ Longstaff and Schwartz [@longstaff2001] and Tsitsiklis and Van Roy [@tsitsiklis2
 Ehrlichman and Henderson [@ehrlichman2007] focus on improving the computational efficiency of such simulation-based pricing. Their key insight is that the discounted innovations of a policy-value process produce a martingale whose stopped value can be used as a control variate. Subtracting this control from the realized discounted payoff preserves the expected value of a given exercise policy while potentially reducing variance. When the policy-value functions are exact, the stopped martingale captures all payoff fluctuations, giving an ideal zero-variance estimator. The paper uses adaptive regression splines to approximate the relevant value functions while retaining tractable conditional expectations. It also investigates a broader methodology involving improved stopping decisions and martingale-dual bounds.
 
 The present work studies the **fixed-policy martingale-control mechanism** at the center of this approach. Conventional LSM supplies one feasible exercise policy; a linear model and a restricted additive degree-one spline separately approximate its value process. Their controls are evaluated on common simulated paths. Friedman’s multivariate adaptive regression splines (MARS) [@friedman1991] provide the relevant approximation context, but the present spline uses a simpler, predetermined basis. The complete adaptive and policy-improving extensions of Ehrlichman–Henderson are not part of this controlled comparison; their implications are considered in the limitations.
-# Contracts, stopping problem, and fitted policy
+# Pricing problem and frozen LSM exercise policy
 
-## Risk-neutral dynamics and payoffs
+## Risk-neutral dynamics, payoffs, and optimal stopping
 
-All experiments use simulated risk-neutral paths. On a grid with interval length $\Delta=T/m$, the single-stock process is
+Consider a stock following geometric Brownian motion (GBM) under the risk-neutral measure. On a grid \(t_k=k\Delta\), with \(\Delta=T/m\), its one-step transition is
 
 $$
-S_{k+1}
-=S_k\exp\!\left[\left(r-q-\frac{\sigma^2}{2}\right)\Delta
-+\sigma\sqrt{\Delta}\,Z_{k+1}\right],
+S_{k+1}=S_k\exp\!\left[
+\left(r-q-\frac{\sigma^2}{2}\right)\Delta
++\sigma\sqrt{\Delta}\,Z_{k+1}
+\right],
 \qquad Z_{k+1}\stackrel{\mathrm{iid}}{\sim}N(0,1).
 $$
 
-Here $r$ is the continuously compounded risk-free rate, $q$ the dividend yield, and $\sigma$ the volatility. Under this model,
-$\mathbb E[S_{k+1}\mid\mathcal F_k]=S_k e^{(r-q)\Delta}$, where $\mathcal F_k$ is the information available through date $k$. The experiments set $r=0.06$ and $q=0$.
+Here \(r\) is the continuously compounded risk-free rate, \(q\) the dividend yield, \(\sigma\) volatility, and \(\mathcal F_k\) information available at date \(t_k\). Consequently, \(\mathbb E[S_{k+1}\mid\mathcal F_k]=S_ke^{(r-q)\Delta}\). A vanilla put with strike \(K\) has immediate payoff \(g_k(X_k)=(K-S_k)^+\), where \(z^+=\max(z,0)\). A European put is exercisable only at maturity. An American put permits exercise at any time, whereas a Bermudan put permits exercise only at a finite set of predetermined dates. The Bermudan formulation retains the exercise-versus-continuation decision in a discrete-time setting suitable for backward induction and simulation.
 
-For a vanilla put with strike $K$, the immediate exercise payoff at date $k$ is $g_k=(K-S_k)^+=\max(K-S_k,0)$. The four configurations use $K=40$, $T=1$, twelve monthly intervals, and eligible indices $k=0,\ldots,12$, hence thirteen dates including time zero. They comprise an at-the-money (ATM) case with $S_0=40$ and $\sigma=0.20$, a higher-volatility ATM case with $\sigma=0.40$, an in-the-money (ITM) case with $S_0=36,\sigma=0.20$, and an out-of-the-money (OTM) case with $S_0=44,\sigma=0.20$.
+For an arithmetic-average Asian put, the exercise payoff depends on a running average of the monitored prices,
 
-The arithmetic-average Asian put uses $S_0=100$, $T=0.5$, six monthly intervals, $\sigma=0.30$, and strikes $K=95$ and $K=115$. Its running average is
 $$
-A_k=\frac{1}{k}\sum_{j=1}^{k}S_j
-=\frac{(k-1)A_{k-1}+S_k}{k},\quad k\geq1,
+A_k=\frac1k\sum_{j=1}^{k}S_j
+=\frac{(k-1)A_{k-1}+S_k}{k},\qquad k\geq1,\quad A_1=S_1.
 $$
-with $A_1=S_1$. The initial spot $S_0$ is excluded: $A_k$ averages the $k$ observed monthly prices, not $k+1$ prices. At each eligible Asian date $k=1,\ldots,6$, the payoff is $g_k=(K-A_k)^+$. There is no Asian exercise at time zero. The Markov state is $(S_k,A_k)$; the vanilla state is $S_k$.
 
-## Optimal value and a feasible stopping rule
+The monitoring convention excludes \(S_0\). At an eligible Asian exercise date \(k\geq1\), the immediate payoff is \((K-A_k)^+\). The vanilla put's Markov state is \(X_k=S_k\); the Asian put's state is \(X_k=(S_k,A_k)\). Both immediate exercise payoffs are functions of the information observable at the decision date.
 
-For the Bermudan contract with maturity index $m$, the optimal value satisfies the backward recursion
+Let \(\mathcal T\) denote the admissible set of exercise indices, and let \(\tau\) be a stopping time taking values in that set. The optimal time-zero Bermudan value is
+
+$$
+V_0=\sup_{\tau\in\mathcal T}
+\mathbb E\!\left[e^{-rt_\tau}g_\tau(X_\tau)\mid X_0\right].
+$$
+
+The corresponding optimal value process obeys the Snell recursion
+
 $$
 V_m=g_m,\qquad
-V_k=\max\left\{g_k,\ e^{-r\Delta}
-\mathbb E[V_{k+1}\mid\mathcal F_k]\right\},
+V_k=
+\begin{cases}
+\displaystyle\max\!\left\{
+g_k,\ e^{-r\Delta}\mathbb E[V_{k+1}\mid\mathcal F_k]
+\right\},& k\text{ is eligible},\\[4pt]
+\displaystyle e^{-r\Delta}\mathbb E[V_{k+1}\mid\mathcal F_k],
+&k\text{ is not eligible}.
+\end{cases}
 $$
-at eligible dates, with the time-zero decision included for the vanilla put. This recursion defines an optimal value, not the output of a particular regression. A fitted policy $\pi$ maps the current state and date to exercise or continue. Its path-specific stopping index $\tau_i^\pi$ is the first eligible index at which path $i$ exercises, or $m$ if it never exercises earlier. Its time-zero discounted payoff and value are
+
+At an eligible date, exercise is optimal precisely when its immediate payoff is at least the conditional value of continuing. For contracts with state dependence or path dependence, that continuation value is generally not known in a simple closed form. We therefore construct a feasible exercise rule by simulation rather than assume access to the optimal boundary.
+
+## Estimating and freezing the Longstaff–Schwartz exercise policy
+
+An **exercise policy** is a family of date-dependent decision functions \(\pi=(\pi_k)\). For each eligible date and observed state, \(\pi_k(X_k)\) specifies either exercise or continuation. It is not itself a stopping date. When the same policy is applied to different simulated paths, their states differ and their *realized* stopping dates can therefore differ. For example, two paths following identical regression-based rules might trigger exercise at different months because one reaches the exercise region before the other.
+
+A given feasible policy induces a stopping time \(\tau^\pi\) and the discounted payoff \(Y^\pi=e^{-rt_{\tau^\pi}}g_{\tau^\pi}(X_{\tau^\pi})\). Its value is \(L_0^\pi=\mathbb E[Y^\pi\mid\pi]\). Conditional on the learned rule, \(L_0^\pi\leq V_0\): an admissible policy cannot have a greater expected value than the optimal stopping strategy. The inequality concerns expectations; a noisy sample mean of \(Y^\pi\) can exceed \(V_0\) in an individual experiment.
+
+Longstaff–Schwartz approximates the continuation decision from simulated stock-price paths [@longstaff2001]. Starting from realized exercise payoffs at maturity, LSM moves backward through eligible dates. At date \(k\), it uses the discounted cashflow that would be received under the future exercise decisions already constructed, and regresses that cashflow on functions of the current state. In our formulation, the regression is estimated over training paths with positive immediate exercise payoff. Writing \(B_k(x)\) for the selected state basis, it produces
+
 $$
-Y_i=e^{-r t_{\tau_i^\pi}}g_{\tau_i^\pi}(X_{\tau_i^\pi}),
-\qquad L_0^\pi=\mathbb E[Y_i\mid\text{fitted models}],
+\widehat C_k(x)=B_k(x)^\top\widehat\beta_k,
+\qquad
+\widehat\beta_k=
+\arg\min_{\beta}
+\sum_{i:\,g_k(X_{k,i})>0}
+\left[
+e^{-r\Delta}CF_{k+1,i}-B_k(X_{k,i})^\top\beta
+\right]^2,
 $$
-where $X_k$ denotes the contract state. Conditional on the fitted policy, $L_0^\pi\leq V_0$, because the policy is feasible but need not be optimal. This lower-bound statement is about the expectation. A noisy Monte Carlo sample mean can exceed $V_0$ without contradicting it.
 
-The policy is estimated backward using 20,000 independent policy-training paths for each scenario. At each nonterminal date, LSM regresses discounted realized future cashflows on state features using only paths whose immediate payoff is positive. For the vanilla put the continuation basis is $(1,x,x^2)$, where $x=S/K$. For the Asian put it is $(1,x,u,x^2,u^2,xu)$, where $x=S/K$ and $u=A/K$. The regression target is a realized future stopping cashflow, not a closed-form conditional expectation. Backward recursion replaces the candidate continuation cashflow with immediate exercise cashflow on paths selected to exercise and carries the chosen future cashflow backward otherwise. Time-zero exercise for vanilla is handled as a decision; no regression is fit to a degenerate constant state.
+where \(CF_{k+1,i}\) denotes the path's selected future cashflow expressed in date-\(k+1\) units. The regression estimates **continuation value**, not the exercise payoff or the final option price. At an eligible nonterminal date, the fitted policy exercises when
 
-After fitting, the regression coefficients and resulting decision rules are frozen. On a new path, the same date-specific coefficients are applied forward, and exercise occurs at the first eligible date satisfying both $g_k>0$ and $g_k\geq\widehat C_k$, with maturity as the fallback. This forward evaluation yields a different $\tau_i^\pi$ for different paths. Thus a frozen policy does not mean a fixed stopping date. This separation is central to the experiment: the later martingale controls use the same policy and same realized stopping time as plain LSMC.
+$$
+g_k(X_k)>0
+\quad\text{and}\quad
+g_k(X_k)\geq\widehat C_k(X_k);
+$$
 
+otherwise it continues. Backward cashflow recursion substitutes the earlier exercise payoff wherever this decision selects exercise and carries the later cashflow backward otherwise. At maturity exercise is forced. If time-zero exercise is permitted, its deterministic immediate payoff is compared with the estimated continuation value without trying to regress on the same initial state repeated across paths.
+
+We then fit this policy **once per contract scenario on an independent set of policy-training paths**. The backward regressions produce a collection of date-specific coefficient vectors \(\{\widehat\beta_k\}\). *Freezing the policy* means retaining these fitted coefficients and the associated decision rule without updating them during subsequent value fitting or pricing. Each new pricing path is evaluated **forward**, starting at the first eligible date. Its current state is inserted into the stored continuation regression, compared with the actual immediate payoff, and the process continues until the first exercise decision or maturity. Thus the stopping index \(\tau_i^\pi\) is still path dependent, even though the decision rule is shared.
+
+The discounted payoff on a fresh path is
+
+$$
+Y_i=e^{-rt_{\tau_i^\pi}}g_{\tau_i^\pi}(X_{\tau_i^\pi}).
+$$
+
+This is the **actual option payoff** at the realized exercise date—not a payoff predicted by the fitted regression. The regression coefficients decide *when* to exercise, and the contract payoff specifies *how much* is received. Within one pricing replication, all three estimators considered below use identical simulated states, exercise decisions, stopping indices, and raw payoffs \(Y_i\). They differ only in whether and how that payoff is corrected.
+
+Freezing the rule is essential for interpreting the comparison. The learned policy introduces **exercise-policy approximation error**, because it need not reproduce the optimal stopping boundary. Even if that policy is held fixed, its realized discounted payoffs vary across independent simulated paths, creating **Monte Carlo sampling error**. The martingale control variates studied next target the latter source of error. Allowing each estimator to refit a different policy would confound changes in expected payoff caused by exercise decisions with changes in sampling variance. The independent fixed-policy design isolates the variance-reduction effect. The precise simulation budgets and replication counts are specified in Section 6.
 # Martingale controls and conditional expectations
 
 ## Same target, different path contributions
