@@ -263,39 +263,65 @@ Likewise, \((c-A_k/K)^+=(H_{k-1}-S_k)^+/(kK)\). Since \(H_{k-1}\) is known from 
 This construction retains an analytically tractable component of the spline-based approach described by Ehrlichman and Henderson [@ehrlichman2007]. It does not turn an approximation into the exact value function; rather, it makes conditional martingale centering practical while allowing greater local flexibility than a linear control.
 # Experimental design and statistical summaries
 
-| Scenario | Contract | $S_0$ | $K$ | $\sigma$ | $T$ (years) | Exercise indices |
-|:--|:--|--:|--:|--:|--:|:--|
-| Vanilla ATM, low volatility | Put | 40 | 40 | 0.20 | 1.0 | $0,\ldots,12$ |
-| Vanilla ATM, high volatility | Put | 40 | 40 | 0.40 | 1.0 | $0,\ldots,12$ |
-| Vanilla ITM | Put | 36 | 40 | 0.20 | 1.0 | $0,\ldots,12$ |
-| Vanilla OTM | Put | 44 | 40 | 0.20 | 1.0 | $0,\ldots,12$ |
-| Arithmetic Asian $K=95$ | Arithmetic-average put | 100 | 95 | 0.30 | 0.5 | $1,\ldots,6$ |
-| Arithmetic Asian $K=115$ | Arithmetic-average put | 100 | 115 | 0.30 | 0.5 | $1,\ldots,6$ |
+## Contract scenarios and comparison objectives
 
-: Simulated risk-neutral contract scenarios. The vanilla puts have 13 monthly exercise dates including time zero; Asian exercise begins at month one. All scenarios use $r=0.06$ and $q=0$. {#tbl-contracts}
+The empirical study considers six Bermudan **put** scenarios under the risk-neutral GBM model introduced in Section 4.1. Every scenario uses \(r=0.06\), \(q=0\), and monthly exercise dates. The four vanilla contracts mature after one year and allow exercise at indices \(0,\ldots,12\); the two arithmetic-average Asian contracts mature after six months and allow exercise at indices \(1,\ldots,6\). For the Asian state, the average excludes the initial spot, as specified earlier. Table @tbl-contracts gives the complete scenario parameters.
 
-Each scenario uses one fitted LSM policy and one pair of value models in the core run. Four sample roles are kept distinct. First, 20,000 paths per scenario fit the LSM exercise policy. Second, a different 20,000 paths generate labels and fit the linear and spline value models. Third, 5,000 independent validation paths measure out-of-sample value-label MSE. Fourth, pricing uses 30 independent replications at each of $N=5{,}000$ and $N=20{,}000$. Within each of these replications, plain, linear-CV, and spline-CV estimates share the pricing paths. The 5,000 validation paths are not the 5,000-path pricing runs. Across six scenarios, two path counts, 30 replications, and three methods, the saved core file contains 1,080 method/replication rows.
+| Scenario | Volatility scenario | \(S_0\) | \(K\) | \(T\) (years) | Exercise indices |
+|:--|:--|--:|--:|--:|:--|
+| Vanilla ATM put | Baseline (20%) | 40 | 40 | 1.0 | \(0,\ldots,12\) |
+| Vanilla ATM put | High (40%) | 40 | 40 | 1.0 | \(0,\ldots,12\) |
+| Vanilla ITM put | Baseline (20%) | 36 | 40 | 1.0 | \(0,\ldots,12\) |
+| Vanilla OTM put | Baseline (20%) | 44 | 40 | 1.0 | \(0,\ldots,12\) |
+| Arithmetic Asian put, \(K=95\) | Fixed (30%) | 100 | 95 | 0.5 | \(1,\ldots,6\) |
+| Arithmetic Asian put, \(K=115\) | Fixed (30%) | 100 | 115 | 0.5 | \(1,\ldots,6\) |
 
-Seeds for the fitting, validation, and pricing streams are recorded in the saved run. The same independently fitted scenario-level models are used at both pricing sizes. This design makes within-scenario estimator comparisons paired and makes the main replication intervals conditional on one frozen fit. It does not turn the thirty replications into thirty independent policy-training experiments. An already completed sensitivity study addresses training variation separately using five independent policy/value fits, each followed by five 20,000-path pricing replications per scenario.
+: Parameters of the six risk-neutral put-option scenarios. The volatility setting combines the numerical volatility with its role in the scenario comparison. {#tbl-contracts}
 
-For replication $r$, the pathwise variance-reduction factor is
+The vanilla configurations compare both volatility and moneyness while keeping the contract type and monthly exercise structure unchanged. The two Asian strikes probe a path-dependent payoff whose value depends on stock price and running average. Each scenario is priced using plain Monte Carlo, a linear martingale control, and an additive spline martingale control. For vanilla puts, a matched Cox–Ross–Rubinstein (CRR) binomial tree [@coxrossrubinstein1979] provides a numerical optimal-Bermudan reference. Trees with 1,200 and 2,400 internal steps permit exercise only on the same monthly dates, allowing a like-for-like comparison of the feasible-policy values with the optimal-stopping benchmark.
+
+## Policy fitting, value fitting, validation, and pricing replications
+
+Each scenario uses four **independent simulation stages**. This separation prevents performance measured on the data used to train an approximation from being mistaken for pricing performance on new simulated paths.
+
+1. **Exercise-policy training: 20,000 paths.** Independent simulated paths are used to fit the LSM continuation regressions described in Section 4.2. This produces one frozen exercise policy per scenario, with fixed date-specific coefficients. These coefficients are not re-estimated during the later stages.
+2. **Control-value training: another 20,000 paths.** The frozen policy is applied from each starting date to obtain realized future policy-payoff labels, discounted to the corresponding date. Linear and spline policy-value functions \(h_k\) are then fitted separately to those labels. The spline places candidate knots at the 25th, 50th, and 75th percentiles of each active coordinate of the value-training states, separately by date; duplicate knots are removed. To address redundant or ill-conditioned hinge columns, fitting uses a small intercept-unpenalized ridge penalty when needed. The terminal \(h_m\) is set to the exact payoff.
+3. **Control-value validation: 5,000 paths.** A third independent sample evaluates training-versus-holdout mean-squared prediction errors for the fitted \(h_k\). This checks whether the approximations generalize to new realized policy-payoff labels and helps detect possible overfitting or numerical failure. The validation paths do not refit the exercise rule, determine the headline variance-reduction factors, or supply final pricing estimates. No fixed validation-MSE threshold is imposed.
+4. **Pricing evaluation: 30 replications at each of two path counts.** For every scenario, **30 independent samples of \(N=5{,}000\) pricing paths** and **30 independent samples of \(N=20{,}000\) pricing paths** are simulated. Within each sample, the same paths and the same frozen-policy stopping decisions are used for plain, linear-control, and spline-control estimation.
+
+Thus *30 replications at \(N=20{,}000\)* means 30 separate Monte Carlo estimates, each calculated from 20,000 new pricing paths—not a 30,000-path simulation. Similarly, the 5,000-path pricing batches are distinct from the single independent 5,000-path validation sample. Replication is central to the inferential design: it reveals how much an estimated option value fluctuates between pricing runs, permits confidence intervals for the mean estimate, and makes estimator comparisons less dependent on one favorable random draw. The two pricing sizes test whether variance reduction persists when the Monte Carlo budget is increased. With six scenarios, two sizes, thirty replications per size, and three estimators per replication, the core experiment provides 1,080 estimator-by-replication observations.
+
+All three estimators share paired paths *within* a replication, so the only difference is the martingale correction applied to the common \(Y_i\). The policy and fitted value functions stay fixed across the 60 pricing replications for that scenario. Consequently, these replications measure pricing-sample variation conditional on the initially learned models; they are not 30 independent experiments fitting new policies.
+
+## Performance measures and statistical interpretation
+
+For pricing replication \(r\), the **pathwise variance-reduction factor** is
+
 $$
 \mathrm{VRF}_r=
-\frac{\widehat{\mathrm{Var}}(Y_r)}
-{\widehat{\mathrm{Var}}(Y_r-M_{\tau,r})}.
+\frac{\widehat{\operatorname{Var}}(Y_{r,i})}
+{\widehat{\operatorname{Var}}(Y_{r,i}-M_{\tau,r,i})}.
 $$
-The tables report the median of these thirty within-replication ratios. A VRF of 152.42 is a 152.42-fold variance ratio; at equal $N$, the corresponding standard-error ratio is its square root, approximately 12.35. Neither ratio describes a change in the expected fixed-policy value. The pathwise standard error within one replication is estimated from that replication's adjusted payoff sample. Separately, the reported 95% confidence interval for the mean price uses the Student-$t$ critical value with 29 degrees of freedom and the standard deviation of the 30 replication prices divided by $\sqrt{30}$. It measures between-replication pricing uncertainty conditional on fitted models. Paired spline-minus-plain intervals use the thirty matched replication differences and answer a related but distinct comparison question.
 
-The CPU-adjusted efficiency at a given pricing size aggregates the paired runs as
+The reported factor is the **median across the 30 within-replication VRFs** at a given path count. A factor of 152.42 means 152.42-fold lower per-path payoff variance; for an identical path count, the corresponding Monte Carlo standard error is smaller by \(\sqrt{152.42}\approx12.35\). These ratios describe dispersion, not changes in the expected fixed-policy value. Within each replication, the pathwise Monte Carlo standard error is estimated using the sample standard deviation of the method's adjusted payoffs divided by \(\sqrt N\).
+
+The reported mean price is the average of the 30 independent pricing estimates. Its 95% interval is a Student-\(t\) interval based on the empirical standard deviation of those 30 **replication means**, divided by \(\sqrt{30}\), using 29 degrees of freedom. Paired differences between each control and plain estimation are calculated from the matched replication estimates. The resulting intervals describe **pricing uncertainty conditional on the one frozen training fit**. They do not, by themselves, incorporate uncertainty from fitting a new stopping policy or control approximation.
+
+To evaluate computational trade-offs, CPU-adjusted efficiency is aggregated across the 30 paired pricing replications as
+
 $$
 E_{\mathrm{CPU}}=
-\frac{\sum_{r=1}^{30}\widehat{\mathrm{Var}}(Y_r)\,\mathrm{CPU}_{\mathrm{plain},r}}
-{\sum_{r=1}^{30}\widehat{\mathrm{Var}}(Y_r-M_{\tau,r})\,\mathrm{CPU}_{\mathrm{CV},r}}.
+\frac{\sum_{r=1}^{30}
+\widehat{\operatorname{Var}}(Y_r)\,
+\mathrm{CPU}_{\mathrm{plain},r}}
+{\sum_{r=1}^{30}
+\widehat{\operatorname{Var}}(Y_r-M_{\tau,r})\,
+\mathrm{CPU}_{\mathrm{CV},r}}.
 $$
-The CPU amounts include pricing evaluation and an equal allocation of policy- and value-fit training costs across the scenario's tasks. Thus a ratio above one favors the CV in this measured variance-cost trade-off; it does not mean the code executes faster. The ratio is not literally the median VRF divided by a CPU multiplier, since the reported median VRF and the aggregate cost-weighted formula are different summaries. Timing uses a coarse Windows process clock, so the authors aggregate over replications and apply a minimum aggregate-time screen. Values remain hardware and measurement dependent; log axes in the existing efficiency graphic display the ratio itself, not a log-transformed number.
 
-Out-of-sample validation is deliberately interpreted narrowly. The saved value-fit diagnostics compare training and holdout MSE and record finite predictions and errors. There is no hard MSE threshold designated as the definition of acceptable overfitting. These checks do not directly measure the option-price error, do not test the final VRF on the pricing sample, and do not supply a confidence interval for the optimal value. Separately, saved numerical checks evaluate GBM moments, state construction, analytic hinge expectations, stopped-martingale diagnostics, and matched tree references.
+The measured CPU costs include pricing evaluation and allocated policy-training costs, with additional allocated value-fitting and martingale-evaluation costs for the control methods. Values greater than one favor a control under the measured variance-cost criterion; they do **not** mean that the code executes faster. The aggregate statistic is not exactly the median VRF divided by one timing ratio, and short CPU measurements are sensitive to platform and clock resolution.
 
+A separate, already completed sensitivity study addresses variation in the trained models. For each scenario it uses five independent policy/value training fits, each followed by five independent pricing replications with 20,000 paths. The **training fit** is the independent upper-level unit for comparisons across learned policies. These data complement, but do not change, the core fixed-fit price estimates and their conditional confidence intervals.
 # Numerical results
 
 ## Reference prices and numerical consistency
