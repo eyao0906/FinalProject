@@ -114,7 +114,7 @@ e^{-r\Delta}CF_{k+1,i}-B_k(X_{k,i})^\top\beta
 \right]^2,
 $$
 
-where \(CF_{k+1,i}\) denotes the path's selected future cashflow expressed in date-\(k+1\) units. The regression estimates **continuation value**, not the exercise payoff or the final option price. At an eligible nonterminal date, the fitted policy exercises when
+where \(CF_{k+1,i}\) denotes the path's selected future cashflow expressed in date-\(k+1\) units. For the vanilla put, the regression basis is (B_k=(1,x,x^2)^	op) with normalized stock price (x=S_k/K). For the Asian put it is (B_k=(1,x,u,x^2,u^2,xu)^	op), where (u=A_k/K). Thus the fitted continuation surface may depend on the average as well as the spot, but it remains distinct from the realized payoff. The regression estimates **continuation value**, not the exercise payoff or the final option price. At an eligible nonterminal date, the fitted policy exercises when
 
 $$
 g_k(X_k)>0
@@ -285,7 +285,7 @@ The vanilla configurations compare both volatility and moneyness while keeping t
 Each scenario uses four **independent simulation stages**. This separation prevents performance measured on the data used to train an approximation from being mistaken for pricing performance on new simulated paths.
 
 1. **Exercise-policy training: 20,000 paths.** Independent simulated paths are used to fit the LSM continuation regressions described in Section 4.2. This produces one frozen exercise policy per scenario, with fixed date-specific coefficients. These coefficients are not re-estimated during the later stages.
-2. **Control-value training: another 20,000 paths.** The frozen policy is applied from each starting date to obtain realized future policy-payoff labels, discounted to the corresponding date. Linear and spline policy-value functions \(h_k\) are then fitted separately to those labels. The spline places candidate knots at the 25th, 50th, and 75th percentiles of each active coordinate of the value-training states, separately by date; duplicate knots are removed. To address redundant or ill-conditioned hinge columns, fitting uses a small intercept-unpenalized ridge penalty when needed. The terminal \(h_m\) is set to the exact payoff.
+2. **Control-value training: another 20,000 paths.** The frozen policy is applied from each starting date to obtain realized future policy-payoff labels, discounted to the corresponding date. Linear and spline policy-value functions \(h_k\) are then fitted separately to those labels. The LSM continuation regression requires at least 200 in-the-money paths at a given date; otherwise the implementation continues without a fitted regression there. The spline places candidate knots at the 25th, 50th, and 75th percentiles of each active coordinate of the value-training states, separately by date; duplicate knots are removed. To address redundant or ill-conditioned hinge columns, fitting uses a small intercept-unpenalized ridge penalty when needed. The terminal \(h_m\) is set to the exact payoff.
 3. **Control-value validation: 5,000 paths.** A third independent sample evaluates training-versus-holdout mean-squared prediction errors for the fitted \(h_k\). This checks whether the approximations generalize to new realized policy-payoff labels and helps detect possible overfitting or numerical failure. The validation paths do not refit the exercise rule, determine the headline variance-reduction factors, or supply final pricing estimates. No fixed validation-MSE threshold is imposed.
 4. **Pricing evaluation: 30 replications at each of two path counts.** For every scenario, **30 independent samples of \(N=5{,}000\) pricing paths** and **30 independent samples of \(N=20{,}000\) pricing paths** are simulated. Within each sample, the same paths and the same frozen-policy stopping decisions are used for plain, linear-control, and spline-control estimation.
 
@@ -319,7 +319,7 @@ E_{\mathrm{CPU}}=
 \mathrm{CPU}_{\mathrm{CV},r}}.
 $$
 
-The measured CPU costs include pricing evaluation and allocated policy-training costs, with additional allocated value-fitting and martingale-evaluation costs for the control methods. Values greater than one favor a control under the measured variance-cost criterion; they do **not** mean that the code executes faster. The aggregate statistic is not exactly the median VRF divided by one timing ratio, and short CPU measurements are sensitive to platform and clock resolution.
+The measured CPU costs include pricing evaluation and allocated policy-training costs, with additional allocated value-fitting and martingale-evaluation costs for the control methods. Values greater than one favor a control under the measured variance-cost criterion; they do **not** mean that pricing is completed faster. The aggregate statistic is not exactly the median VRF divided by one timing ratio, and short CPU measurements are sensitive to platform and clock resolution.
 
 A separate, already completed sensitivity study addresses variation in the trained models. For each scenario it uses five independent policy/value training fits, each followed by five independent pricing replications with 20,000 paths. The **training fit** is the independent upper-level unit for comparisons across learned policies. These data complement, but do not change, the core fixed-fit price estimates and their conditional confidence intervals.
 # Numerical results
@@ -397,7 +397,7 @@ The higher-strike Asian case is an informative exception. Its linear VRF is 15.4
 
 : Aggregate CPU-adjusted efficiency and spline VRF at $N=20{,}000$. An efficiency ratio above one favors the control in the measured aggregate variance-cost trade-off; it does not mean faster execution. CPU figures include allocated fit costs and are hardware dependent. {#tbl-cpu}
 
-![Aggregate CPU-adjusted variance-cost efficiency at $N=20{,}000$, with training cost included. Each point is the saved aggregate ratio across 30 paired replications; the log axis displays the ratio, and values above one favor the control under this cost criterion.](../presentation/assets/cpu_efficiency.png){#fig-cpu width=93%}
+![Aggregate CPU-adjusted variance-cost efficiency at $N=20{,}000$, with training cost included. Each point is the aggregate ratio across 30 paired replications; the log axis displays the ratio, and values above one favor the control under this cost criterion.](../presentation/assets/cpu_efficiency.png){#fig-cpu width=93%}
 
 ## Independent training fits and numerical checks
 
