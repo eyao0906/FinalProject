@@ -135,81 +135,132 @@ $$
 This is the **actual option payoff** at the realized exercise date—not a payoff predicted by the fitted regression. The regression coefficients decide *when* to exercise, and the contract payoff specifies *how much* is received. Within one pricing replication, all three estimators considered below use identical simulated states, exercise decisions, stopping indices, and raw payoffs \(Y_i\). They differ only in whether and how that payoff is corrected.
 
 Freezing the rule is essential for interpreting the comparison. The learned policy introduces **exercise-policy approximation error**, because it need not reproduce the optimal stopping boundary. Even if that policy is held fixed, its realized discounted payoffs vary across independent simulated paths, creating **Monte Carlo sampling error**. The martingale control variates studied next target the latter source of error. Allowing each estimator to refit a different policy would confound changes in expected payoff caused by exercise decisions with changes in sampling variance. The independent fixed-policy design isolates the variance-reduction effect. The precise simulation budgets and replication counts are specified in Section 6.
-# Martingale controls and conditional expectations
+# Martingale control variates for fixed-policy valuation
 
-## Same target, different path contributions
+## Stopped-martingale control variate and its justification
 
-After policy fitting, the statistical target is $L_0^\pi$, the expected discounted payoff under that one frozen rule. In a separate stream of 20,000 value-fitting paths, the implementation creates realized labels for following the fixed policy from each starting date. Each label at date $k$ is the immediate payoff if the policy exercises there, or the next realized label discounted one interval otherwise. These labels approximate the fixed-policy value process, not the LSM continuation function. Separate date-specific linear and spline regressions are fitted to them. The 5,000 validation paths are independent of both policy training and value fitting; they evaluate prediction mean-squared errors for the fitted value functions and help expose a discrepancy between training and validation fit. They do not form the final pricing sample, do not refit the policy, and are not subject to a predeclared hard MSE cutoff.
+Fix the LSM exercise policy \(\pi\) constructed in Section 4. The statistical target is now \(L_0^\pi\), the expected discounted payoff under this rule. Plain Monte Carlo averages realizations of \(Y^\pi\); the objective of a control variate is to replace each realization with another random variable that has the **same expectation but lower variance**. This requires an approximation \(h_k(X_k)\) to the value, expressed in date-\(k\) currency units, of following the frozen policy from state \(X_k\). The ideal policy-value function is
 
-Let $h_k(X_k)$ be any integrable, fitted function of the state at date $k$, with its training data independent of the pricing paths. The implementation uses the discounted innovation
+$$
+v_k^\pi(x)=\mathbb E\!\left[
+e^{-r(t_{\tau_k^\pi}-t_k)}
+g_{\tau_k^\pi}(X_{\tau_k^\pi})
+\mid X_k=x,\pi\right],
+$$
+
+where \(\tau_k^\pi\) denotes the exercise time selected by the policy when followed from date \(k\). This is distinct from the LSM continuation approximation \(\widehat C_k\), which was used to **choose** the policy. The function \(h_k\) need only approximate this policy value to be a potentially useful control.
+
+The stopped-martingale construction of Ehrlichman and Henderson [@ehrlichman2007] uses the discounted *one-step innovation* of \(h_k\):
+
 $$
 \Delta M_k=e^{-rt_k}\left[
 h_k(X_k)-\mathbb E\{h_k(X_k)\mid\mathcal F_{k-1}\}
-\right],\qquad M_0=0,
+\right],
+\qquad M_0=0,\qquad M_j=\sum_{k=1}^{j}\Delta M_k.
 $$
-and stops its sum at the policy's exercise index:
-$$
-M_{\tau_i^\pi,i}=\sum_{k=1}^{\tau_i^\pi}\Delta M_{k,i}.
-$$
-Because the bracket has conditional mean zero, these increments form a martingale difference sequence. Stopping at a bounded time on this finite grid preserves zero expectation. Conditional on the independent fitted models, therefore, both $Y_i$ and $Y_i-M_{\tau_i^\pi,i}$ have expectation $L_0^\pi$. The three sample estimators are
-$$
-\widehat{L}_{\mathrm{plain}}=\frac1N\sum_{i=1}^{N}Y_i,\qquad
-\widehat{L}_{\mathrm{lin}}=\frac1N\sum_{i=1}^{N}(Y_i-M_{\tau_i^\pi,i}^{\mathrm{lin}}),\qquad
-\widehat{L}_{\mathrm{spl}}=\frac1N\sum_{i=1}^{N}(Y_i-M_{\tau_i^\pi,i}^{\mathrm{spl}}).
-$$
-The coefficient multiplying each martingale is fixed at one. Within a pricing replication, the three estimators use the same paths, policy decisions, stopping indices, and discounted payoffs. Differences in their sample means are consequently sampling variation in paired estimators, not evidence that the stopping rule changed.
 
-The ideal $h_k$ is the exact value of continuing with the already chosen policy, expressed in date-$k$ currency units. On states where the policy has not previously stopped, its one-step discounted conditional expectation equals the preceding policy value. At the stopping date, the exact policy value equals the exercise payoff. The resulting martingale telescopes to
-$$
-M_{\tau^\pi}=Y-L_0^\pi,\qquad Y-M_{\tau^\pi}=L_0^\pi
-\quad\text{pathwise}.
-$$
-This is the zero-variance result in the policy-value martingale argument of Ehrlichman and Henderson [@ehrlichman2007]. It is not a claim that the optimal Snell envelope has been learned or that our approximate controls are perfect. Estimated value functions leave residual noise, and an arbitrary approximation is not guaranteed to reduce variance. Independence of the fitting and pricing paths protects the conditional centering argument from reuse of pricing noise in model selection.
+Conditional on the independently fitted functions, the expression in brackets has zero conditional mean. Therefore, \(M_j\) is a martingale. Since the policy's exercise time is bounded by maturity, stopping the sum at \(\tau^\pi\) preserves its zero expectation: \(\mathbb E[M_{\tau^\pi}\mid\text{fitted models}]=0\). The corrected payoff and estimator are
 
-## Linear and additive spline approximations
+$$
+Y_i^{\mathrm{CV}}=Y_i-M_{\tau_i^\pi,i},
+\qquad
+\widehat L_{\mathrm{CV}}^\pi=
+\frac1N\sum_{i=1}^{N}
+\left(Y_i-M_{\tau_i^\pi,i}\right).
+$$
 
-For a nonterminal vanilla date, the linear value model is
-$$
-h_k^{\mathrm{lin}}(x)=a_k+b_kx.
-$$
-For an Asian date it is $h_k^{\mathrm{lin}}(x,u)=a_k+b_kx+\eta_k u$, with only one active coordinate at the first date where spot and average coincide. These regressions are separate from the LSM continuation regressions: the LSM basis estimates $\widehat C_k$ to define the stopping rule, whereas the CV regression predicts realized fixed-policy value labels to define $h_k$. At maturity, both controls use the exact payoff rather than an estimated terminal regression.
+The martingale coefficient is fixed at one. Consequently, the expected value of the corrected estimator remains \(L_0^\pi\), conditional on independent policy and value-function training. This is **unbiasedness for the learned policy's value**, not a claim that the learned policy is optimal or that the optimal price is estimated without approximation error. For comparison, the plain estimator is \(N^{-1}\sum_iY_i\), while the linear and spline estimators use martingales constructed from their respective choices of \(h_k\).
 
-The primary control uses an additive degree-one spline,
+The theory also explains the best possible outcome. If \(h_k=v_k^\pi\) exactly, the sum of its discounted innovations telescopes along a path to its realized payoff minus the time-zero policy value:
+
 $$
-h_k^{\mathrm{spl}}(x)
-=a_{k,0}+\sum_d\sum_{\ell}
-\left[
+M_{\tau^\pi}=Y^\pi-L_0^\pi,\qquad
+Y^\pi-M_{\tau^\pi}=L_0^\pi
+\quad\text{almost surely}.
+$$
+
+The corrected payoff would then be constant and the variance would be zero. With approximate functions, the residual noise depends on how effectively the martingale tracks payoff fluctuations; a positive variance reduction is not guaranteed by mean-zero centering alone. The comparison therefore turns on the quality and tractability of the fitted \(h_k\), without changing the stopping rule.
+
+## Linear policy-value control
+
+The simpler control approximates the fixed-policy value by an affine function of normalized state variables. Write \(x_k=S_k/K\) for stock price divided by strike and \(u_k=A_k/K\) for the Asian running average divided by strike. The nonterminal fitted functions have the form
+
+$$
+h_k^{\mathrm{lin}}(x)=a_k+b_kx
+\quad\text{for vanilla puts},\qquad
+h_k^{\mathrm{lin}}(x,u)=a_k+b_kx+\eta_ku
+\quad\text{for Asian puts}.
+$$
+
+The coefficients are estimated from realized future payoffs generated by **following the already fixed exercise policy** from each date. They are not the continuation-regression coefficients from Section 4.2. The linear form is interpretable and its conditional expectation under GBM is explicit. For a nonterminal vanilla date, in particular,
+
+$$
+\Delta M_k^{\mathrm{lin}}
+=\frac{e^{-rt_k}b_k}{K}
+\left(S_k-S_{k-1}e^{(r-q)\Delta}\right).
+$$
+
+For an Asian date, the running-average recursion shows that the coefficient on the stock-price innovation becomes \((b_k+\eta_k/k)/K\). At the first monitoring date, spot and average coincide and hence provide only one effective coordinate. At maturity the policy value equals the known payoff, so both control families use the exact terminal payoff rather than an estimated regression.
+
+A linear approximation captures a single global slope in each coordinate. This can remove variation tied to approximately linear changes in policy value, but puts have nonlinear exposures near the strike and exercise regions. A spline with several local slope changes may therefore better approximate the value process and produce a stronger martingale correction.
+
+## Additive degree-one spline control and conditional expectations
+
+The second control replaces the affine approximation with a sum of left- and right-sided *hinge* functions:
+
+$$
+\boxed{
+h_k^{\mathrm{spl}}(x)=a_{k,0}+
+\sum_d\sum_{\ell}\left[
 b^+_{k,d,\ell}(x_d-c_{k,d,\ell})^+
++
 b^-_{k,d,\ell}(c_{k,d,\ell}-x_d)^+
 \right].
+}
 $$
-Here $k$ indexes date, $d$ indexes normalized state coordinate (spot and, for Asian contracts, running average), and $\ell$ indexes knots. Each coordinate is divided by strike. The candidate knots are its 25th, 50th, and 75th percentiles in the independent value-training sample at that date; duplicates are removed. The plus and minus hinges are added, and their coefficients may have either sign. Separate left- and right-sided hinges allow slope changes. The model has no product interactions, no adaptive knot selection, and no MARS pruning. It is a restricted additive spline, not full MARS [@friedman1991]. Ordinary least squares is used unless the hinge design is rank deficient or ill-conditioned; then a small ridge penalty is applied to non-intercept coefficients. This addresses coefficient non-identifiability without silently dropping terms.
 
-Analytic conditional expectations make the hinge basis practical without nested simulation. For $H>0$ and a one-step GBM transition from $S_k=s$, define
+Here \(k\) denotes the date, \(d\) the normalized state coordinate, \(\ell\) the knot index, and \(c_{k,d,\ell}\) the knot location. The right hinge \((x_d-c)^+\) vanishes below the knot and increases linearly above it; the left hinge \((c-x_d)^+\) does the reverse. The weights \(b^+\) and \(b^-\) may have either sign. The hinge terms are **degree one** because each is piecewise linear, and **additive** because spot and running-average contributions are summed rather than multiplied together. Multiple knots let the fitted function change slope across state regions. The precise knot locations and fitting rules are specified in Section 6.
+
+These hinges are attractive because their one-step conditional expectations are analytic under GBM. For a spot threshold \(H>0\), given \(S_k=s\), define
+
 $$
-F=s e^{(r-q)\Delta},\quad
-d_1=\frac{\log(s/H)+(r-q+\sigma^2/2)\Delta}{\sigma\sqrt{\Delta}},
-\quad d_2=d_1-\sigma\sqrt{\Delta}.
+F=se^{(r-q)\Delta},\qquad
+d_1=\frac{\log(s/H)+(r-q+\sigma^2/2)\Delta}
+{\sigma\sqrt{\Delta}},\qquad
+d_2=d_1-\sigma\sqrt{\Delta}.
 $$
-Then
+
+With \(\Phi\) the standard-normal distribution function, the undiscounted conditional expectations are
+
 $$
 \mathbb E[(S_{k+1}-H)^+\mid S_k=s]
-=F\Phi(d_1)-H\Phi(d_2),\qquad
-\mathbb E[(H-S_{k+1})^+\mid S_k=s]
-=H\Phi(-d_2)-F\Phi(-d_1),
+=F\Phi(d_1)-H\Phi(d_2),
 $$
-where $\Phi$ is the standard normal distribution function. For $H\leq0$, the call-like expectation is $F-H$ and the put-like expectation is zero. Deterministic-forward boundary cases are evaluated directly. If a hinge is on $S/K$, its expectation is divided by $K$. These expectations are undiscounted one-step state expectations; the martingale increment applies its own $e^{-rt_k}$ factor.
 
-For an Asian state, conditional on $\mathcal F_{k-1}$ the previous average is known and
+$$
+\mathbb E[(H-S_{k+1})^+\mid S_k=s]
+=H\Phi(-d_2)-F\Phi(-d_1).
+$$
+
+For \(H\leq0\), the first expectation is \(F-H\) and the second is zero; deterministic-forward boundary cases are evaluated directly. A hinge in normalized spot \(S/K\) corresponds to threshold \(Kc\) in currency units, with its expectation divided by \(K\). These expectations enter the martingale correction **before** the separate factor \(e^{-rt_k}\) is applied.
+
+For the Asian put, the next average is affine in the next stock price, so an average hinge is exactly a shifted spot hinge. Conditional on the state at date \(k-1\),
+
+$$
+A_k=\frac{(k-1)A_{k-1}+S_k}{k},
+$$
+
+and therefore
+
 $$
 \left(\frac{A_k}{K}-c\right)^+
-=\frac{(S_k-H_{k-1})^+}{kK},\qquad
-H_{k-1}=kKc-(k-1)A_{k-1}.
+=\frac{(S_k-H_{k-1})^+}{kK},
+\qquad H_{k-1}=kKc-(k-1)A_{k-1}.
 $$
-The reverse hinge has the matching identity with $(H_{k-1}-S_k)^+$. Thus average-coordinate hinge expectations reduce to shifted stock call- and put-hinge expectations divided by $kK$. The threshold can be negative, which is covered by the boundary case above. This is an arithmetic-average identity, not the log/geometric-average example in Ehrlichman and Henderson [@ehrlichman2007]. It provides exact one-step conditional expectations under the assumed GBM, not exact expectations of the full multi-period option.
 
-Because each fitted spline is a sum of an intercept and weighted one-coordinate hinges, its conditional expectation is the same weighted sum of these analytic expectations. No simulation is needed inside the pricing path to estimate a one-step conditional mean, and no coefficient is re-estimated on pricing observations. This analytic tractability is specific to the state transition and basis used here: it does not make the fitted \(h_k\) equal to the true fixed-policy value, nor does it remove approximation error in the value regression. It only makes the conditional-centering operation practical and explicit for each simulated state.
+Likewise, \((c-A_k/K)^+=(H_{k-1}-S_k)^+/(kK)\). Since \(H_{k-1}\) is known from the previous state, the same analytic one-step call- and put-hinge expectations apply. The conditional expectation of an additive spline is then simply the weighted sum of its hinge expectations and intercept, without nested Monte Carlo.
 
+This construction retains an analytically tractable component of the spline-based approach described by Ehrlichman and Henderson [@ehrlichman2007]. It does not turn an approximation into the exact value function; rather, it makes conditional martingale centering practical while allowing greater local flexibility than a linear control.
 # Experimental design and statistical summaries
 
 | Scenario | Contract | $S_0$ | $K$ | $\sigma$ | $T$ (years) | Exercise indices |
