@@ -2,7 +2,7 @@
 title: "Martingale Control Variates for Bermudan Option Pricing"
 subtitle: "A numerical study of Ehrlichman & Henderson (2007)"
 author: "Ethan Yao"
-date: 2026-12-06
+date: 2026-12-18
 bibliography: references.bib
 csl: apa.csl
 link-citations: true
@@ -10,7 +10,7 @@ execute:
   enabled: false
 format:
   pdf:
-    documentclass: scrreprt
+    documentclass: scrartcl
     pdf-engine: lualatex
     fontsize: 11pt
     linestretch: 1.0
@@ -36,25 +36,25 @@ Early-exercise options arise in financial applications where the holder may bene
 
 A European option fixes exercise at maturity; an American option permits exercise throughout its life; and a Bermudan option permits exercise only on specified dates. For American-style claims, pricing combines an expectation of discounted future payoffs with an optimal-stopping problem. Simulation is attractive because it can represent complex states and path dependence, but simulating paths alone does not determine when exercise is preferable to continuation. Regression-based methods offer a tractable way to construct approximate stopping rules.
 
-Longstaff and Schwartz [@longstaff2001] develop a widely used simulation-based approach to this decision problem. Once an exercise rule is learned, however, its expected discounted payoff must still be estimated by Monte Carlo. The fitted exercise rule and the statistical precision of its estimated value are different objects: more pricing paths can reduce sampling noise without improving the exercise boundary. This distinction matters whenever a numerical estimate appears precise but the rule being evaluated remains suboptimal.
+@longstaff2001 develop a widely used simulation-based approach to this decision problem. Once an exercise rule is learned, however, its expected discounted payoff must still be estimated by Monte Carlo. The fitted exercise rule and the statistical precision of its estimated value are different objects: more pricing paths can reduce sampling noise without improving the exercise boundary. This distinction matters whenever a numerical estimate appears precise but the rule being evaluated remains suboptimal.
 
-Ehrlichman and Henderson [@ehrlichman2007] address sampling variability through martingale control variates built from approximate policy-value functions. Their central theoretical result shows that an exact policy-value function would generate a perfect martingale correction, eliminating the randomness of the stopped discounted payoff. This motivates our investigation of how effectively tractable linear and additive spline approximations recover that benefit, how the gain depends on contract features and computation, and whether apparent precision remains informative when uncertainty in the initial training fit is considered. We hold an independently estimated LSM policy constant to study the variance-reduction mechanism without conflating it with changes in stopping decisions.
+@ehrlichman2007 address sampling variability through martingale control variates built from approximate policy-value functions. Their central theoretical result shows that an exact policy-value function would generate a perfect martingale correction, eliminating the randomness of the stopped discounted payoff. This motivates our investigation of how effectively tractable linear and additive spline approximations recover that benefit, how the gain depends on contract features and computation, and whether apparent precision remains informative when uncertainty in the initial training fit is considered. We hold an independently estimated LSM policy constant to study the variance-reduction mechanism without conflating it with changes in stopping decisions.
 
 The report first reviews the relevant regression-based stopping literature and the Ehrlichman–Henderson contribution. It then defines the pricing problem, derives the martingale estimator and its linear and spline implementations, and specifies the complete experimental design. The numerical findings distinguish pathwise variance reduction, confidence intervals conditional on fitted models, computational efficiency, and variation across separately trained policies.
 
 # Least-Squares Monte Carlo and the Ehrlichman–Henderson contribution
 
-Longstaff and Schwartz [@longstaff2001] and Tsitsiklis and Van Roy [@tsitsiklis2001] established influential regression-based approaches to pricing American-style options by simulation. Longstaff–Schwartz constructs approximate stopping decisions by working backward from simulated future exercise cashflows. The related Tsitsiklis–Van Roy (TVR) method uses fitted dynamic programming to approximate evolving value or continuation functions. Both help overcome the difficulty of evaluating conditional expectations across many possible exercise states, although their numerical stopping strategies remain approximations.
+The regression-based methods of @longstaff2001 and @tsitsiklis2001 provide practical approaches to pricing American-style options through simulation. Longstaff–Schwartz (LSM) constructs approximate exercise policies using backward regression of simulated future cashflows, while Tsitsiklis–Van Roy (TVR) employs fitted dynamic programming to approximate value or continuation functions. Both methods address the difficulty of determining optimal exercise decisions when conditional expectations cannot be evaluated directly. However, once an approximate stopping policy has been obtained, estimating its expected discounted payoff remains subject to Monte Carlo sampling variability, motivating a separate variance-reduction problem.
 
-Ehrlichman and Henderson [@ehrlichman2007] focus on improving the computational efficiency of such simulation-based pricing. Their key insight is that the discounted innovations of a policy-value process produce a martingale whose stopped value can be used as a control variate. Subtracting this control from the realized discounted payoff preserves the expected value of a given exercise policy while potentially reducing variance. When the policy-value functions are exact, the stopped martingale captures all payoff fluctuations, giving an ideal zero-variance estimator. The paper uses adaptive regression splines to approximate the relevant value functions while retaining tractable conditional expectations. It also investigates a broader methodology involving improved stopping decisions and martingale-dual bounds.
+The framework developed by @ehrlichman2007 addresses this problem through martingale control variates constructed from approximations to the policy-value process. By subtracting a zero-mean stopped martingale from the realized discounted payoff, the estimator preserves the expected value under a given exercise strategy while potentially reducing its sampling variance. The paper establishes that an exact policy-value function yields a perfect control variate with zero variance. To approximate this ideal construction, the authors introduce adaptive regression splines, drawing on the multivariate adaptive regression splines framework of @friedman1991, and develop a broader methodology that also incorporates control-enhanced stopping-policy estimation and martingale-dual bounds.
 
-The present work studies the fixed-policy martingale-control mechanism at the center of this approach. Conventional LSM supplies one feasible exercise policy; a linear model and a restricted additive degree-one spline separately approximate its value process. Their controls are evaluated on common simulated paths. Friedman’s multivariate adaptive regression splines (MARS) [@friedman1991] provide the relevant approximation context, but the present spline uses a simpler, predetermined basis. The complete adaptive and policy-improving extensions of Ehrlichman–Henderson are not part of this controlled comparison. Their implications are considered in the limitations.
+Our study isolates the fixed-policy variance-reduction mechanism and examines its effectiveness through a simplified, analytically tractable implementation. An independently estimated conventional LSM policy is held fixed while linear and restricted additive spline martingale controls are evaluated on common pricing paths. Beyond the original paper's numerical illustrations, our investigation considers arithmetic-average Asian puts using exact conditional hinge expectations derived from shifted lognormal payoffs, alongside vanilla Bermudan puts under different volatility and moneyness conditions. Comparisons across pricing sample sizes, computational costs, and independently trained policy-value models further examine the stability and practical efficiency of the controls. These experiments provide a focused assessment of the benefits and limitations of the martingale construction, rather than a reproduction of the complete adaptive procedure.
 
 # Option pricing and optimal exercise policy
 
 ## Risk-neutral dynamics, payoffs, and optimal stopping
 
-Consider a stock following geometric Brownian motion (GBM) under the risk-neutral measure. On a grid $t_k=k\Delta$, with $\Delta=T/m$, its one-step transition is
+Consider a stock following geometric Brownian motion under the risk-neutral measure. On a grid $t_k=k\Delta$, with $\Delta=T/m$, its one-step transition is
 
 $$
 S_{k+1}=S_k\exp\!\left[
@@ -145,7 +145,7 @@ Freezing the rule is essential for interpreting the comparison. The learned poli
 
 ## Stopped-martingale control variate and its justification
 
-Fix the LSM exercise policy $\pi$ constructed in Section 4. The statistical target is now $L_0^\pi$, the expected discounted payoff under this rule. Plain Monte Carlo averages realizations of $Y^\pi$. We want the control variate to replace each realization with another random variable that has the same expectation but lower variance. Consider an approximation $h_k(X_k)$ to the value, expressed in date-$k$ currency units, of following the frozen policy from state $X_k$. The ideal policy-value function is
+Fix the LSM exercise policy $\pi$ constructed in Section 3.2. The statistical target is now $L_0^\pi$, the expected discounted payoff under this rule. Plain Monte Carlo averages realizations of $Y^\pi$. We want the control variate to replace each realization with another random variable that has the same expectation but lower variance. Consider an approximation $h_k(X_k)$ to the value, expressed in date-$k$ currency units, of following the frozen policy from state $X_k$. The ideal policy-value function is
 
 $$
 v_k^\pi(x)=\mathbb E\!\left[
@@ -198,7 +198,7 @@ h_k^{\mathrm{lin}}(x,u)=a_k+b_kx+\eta_ku
 \quad\text{for Asian puts}.
 $$
 
-The coefficients are estimated from realized future payoffs generated by following the already fixed exercise policy from each date. They are not the continuation-regression coefficients from Section 4.2. The linear form is interpretable and its conditional expectation under GBM is explicit. For a nonterminal vanilla date, in particular,
+The coefficients are estimated from realized future payoffs generated by following the already fixed exercise policy from each date. They are not the continuation-regression coefficients from Section 3.2. The linear form is interpretable and its conditional expectation under GBM is explicit. For a nonterminal vanilla date, in particular,
 
 $$
 \Delta M_k^{\mathrm{lin}}
@@ -264,13 +264,13 @@ $$
 
 Likewise, $(c-A_k/K)^+=(H_{k-1}-S_k)^+/(kK)$. Since $H_{k-1}$ is known from the previous state, the same analytic one-step call- and put-hinge expectations apply. The conditional expectation of an additive spline is then simply the weighted sum of its hinge expectations and intercept, without nested Monte Carlo.
 
-This construction retains an analytically tractable component of the spline-based approach described by Ehrlichman and Henderson [@ehrlichman2007]. It does not turn an approximation into the exact value function; rather, it makes conditional martingale centering practical while allowing greater local flexibility than a linear control.
+This construction retains an analytically tractable component of the spline-based approach described by @ehrlichman2007. It does not turn an approximation into the exact value function; rather, it makes conditional martingale centering practical while allowing greater local flexibility than a linear control.
 
 # Experimental design and statistical summaries
 
 ## Contract scenarios and comparison objectives
 
-The empirical study considers six Bermudan put scenarios under the risk-neutral GBM model introduced in Section 4.1. Every scenario uses $r=0.06$, $q=0$, and monthly exercise dates. The four vanilla contracts mature after one year and allow exercise at indices $0,\ldots,12$. The two arithmetic-average Asian contracts mature after six months and allow exercise at indices $1,\ldots,6$. For the Asian state, the average excludes the initial spot, as specified earlier. @tbl-contracts gives the complete scenario parameters.
+The empirical study considers six Bermudan put scenarios under the risk-neutral GBM model introduced in Section 3.1. Every scenario uses $r=0.06$, $q=0$, and monthly exercise dates. The four vanilla contracts mature after one year and allow exercise at indices $0,\ldots,12$. The two arithmetic-average Asian contracts mature after six months and allow exercise at indices $1,\ldots,6$. For the Asian state, the average excludes the initial spot, as specified earlier. @tbl-contracts gives the complete scenario parameters.
 
 | Option | Volatility | $S_0$ | $K$ | $T$ (years) | Exercise indices |
 |:--|:--|--:|--:|--:|:--|
@@ -283,13 +283,13 @@ The empirical study considers six Bermudan put scenarios under the risk-neutral 
 
 : Parameters of the six risk-neutral put-option scenarios. {#tbl-contracts}
 
-The vanilla configurations compare both volatility and moneyness while keeping the contract type and monthly exercise structure unchanged. The two Asian strikes probe a path-dependent payoff whose value depends on stock price and running average. Each scenario is priced using plain Monte Carlo, a linear martingale control, and an additive spline martingale control. For vanilla puts, a matched Cox–Ross–Rubinstein (CRR) binomial tree [@coxrossrubinstein1979] provides a numerical optimal-Bermudan reference.
+The vanilla configurations examine the effects of volatility and moneyness while maintaining the same payoff structure and exercise schedule. The two Asian strikes extend the analysis to a path-dependent payoff determined by the underlying stock price and its running average. All scenarios are evaluated using plain Monte Carlo, linear martingale controls, and additive spline martingale controls. The vanilla American-style pricing problem is approximated using monthly Bermudan exercise opportunities, providing a discrete stopping framework consistent with LSM and allowing direct comparison with a Cox–Ross–Rubinstein (CRR) binomial-tree reference [@coxrossrubinstein1979] constructed on the same exercise-date grid.
 
 ## Policy fitting, value fitting, validation, and pricing replications
 
 Each scenario uses four independent simulation stages. This separation prevents performance measured on the data used to train an approximation from being mistaken for pricing performance on new simulated paths.
 
-1. **Exercise-policy training: 20,000 paths.** Independent simulated paths are used to fit the LSM continuation regressions described in Section 4.2. This produces one frozen exercise policy per scenario, with fixed date-specific coefficients. These coefficients are not re-estimated during the later stages.
+1. **Exercise-policy training: 20,000 paths.** Independent simulated paths are used to fit the LSM continuation regressions described in Section 3.2. This produces one frozen exercise policy per scenario, with fixed date-specific coefficients. These coefficients are not re-estimated during the later stages.
 2. **Control-value training: another 20,000 paths.** The frozen policy is applied from each starting date to obtain realized future policy-payoff labels, discounted to the corresponding date. Linear and spline policy-value functions $h_k$ are then fitted separately to those labels. The LSM continuation regression requires at least 200 in-the-money paths at a given date; otherwise the implementation continues without a fitted regression there. The spline places candidate knots at the 25th, 50th, and 75th percentiles of each active coordinate of the value-training states, separately by date; duplicate knots are removed. To address redundant or ill-conditioned hinge columns, fitting uses a small intercept-unpenalized ridge penalty when needed. The terminal $h_m$ is set to the exact payoff.
 3. **Control-value validation: 5,000 paths.** A third independent sample evaluates training-versus-holdout mean-squared prediction errors for the fitted $h_k$. This checks whether the approximations generalize to new realized policy-payoff labels and helps detect possible overfitting or numerical failure. The validation paths do not refit the exercise rule, determine the headline variance-reduction factors, or supply final pricing estimates. No fixed validation-MSE threshold is imposed.
 4. **Pricing evaluation: 30 replications at each of two path counts.** For every scenario, 30 independent samples of $N=5{,}000$ pricing paths and 30 independent samples of $N=20{,}000$ pricing paths are simulated. Within each sample, the same paths and the same frozen-policy stopping decisions are used for plain, linear-control, and spline-control estimation.
@@ -415,7 +415,7 @@ These findings emphasize that estimator selection should consider both statistic
 
 # Scope adaptations and Limitations
 
-This study adopts the stopped-martingale control-variate framework of Ehrlichman and Henderson [@ehrlichman2007], while deliberately restricting attention to variance reduction in the valuation of a fixed exercise policy. Unlike the paper's broader adaptive methodology, we first estimate a conventional Longstaff–Schwartz stopping rule and hold it unchanged across the pricing estimators. The policy-value functions are subsequently approximated using either a linear model or an additive degree-one spline with knots determined by training-state quantiles. This simplified construction preserves analytically tractable conditional expectations but does not implement the paper's full adaptive MARS procedure, projection-based basis construction, martingale-enhanced stopping-policy regression, or dual upper-bound estimator. Consequently, our numerical comparisons isolate the effectiveness of martingale controls rather than improvements in exercise-policy optimization.
+This study adopts the stopped-martingale control-variate framework of @ehrlichman2007, while deliberately restricting attention to variance reduction in the valuation of a fixed exercise policy. Unlike the paper's broader adaptive methodology, we first estimate a conventional Longstaff–Schwartz stopping rule and hold it unchanged across the pricing estimators. The policy-value functions are subsequently approximated using either a linear model or an additive degree-one spline with knots determined by training-state quantiles. This simplified construction preserves analytically tractable conditional expectations but does not implement the paper's full adaptive MARS procedure, projection-based basis construction, martingale-enhanced stopping-policy regression, or dual upper-bound estimator. Consequently, our numerical comparisons isolate the effectiveness of martingale controls rather than improvements in exercise-policy optimization.
 
 The experiments are conducted under risk-neutral geometric Brownian motion with constant interest rates and volatility, zero dividend yield, and discrete monthly exercise opportunities. The analysis covers four vanilla and two arithmetic-average Asian Bermudan put scenarios. Within each scenario, the fitted exercise policy and control functions remain fixed across the main independent pricing replications, ensuring that all estimators evaluate the same stopping decisions on paired simulated paths. The resulting comparisons therefore measure variance reduction conditional on the learned policy and control functions, rather than performance under repeated policy estimation or alternative market dynamics.
 
@@ -425,7 +425,7 @@ A natural extension would be to implement the full adaptive methodology of Ehrli
 
 # Conclusion
 
-This study investigates the effectiveness of martingale control variates for pricing vanilla and arithmetic-average Asian Bermudan puts, building on the framework of Ehrlichman and Henderson [@ehrlichman2007]. By evaluating linear and additive spline controls under a common, independently fitted Longstaff–Schwartz exercise policy, the experiments isolate the variance-reduction benefits of approximating the policy-value process. The results demonstrate substantial improvements in Monte Carlo precision with the spline consistently outperforms the linear control. These gains remain broadly stable across pricing sample sizes and independent training fits, although their magnitude depends on contract characteristics. CPU-adjusted efficiency comparisons further demonstrate that greater variance reduction generally translates into improved computational efficiency, but not universally.
+This study investigates the effectiveness of martingale control variates for pricing vanilla and arithmetic-average Asian Bermudan puts, building on the framework of @ehrlichman2007. By evaluating linear and additive spline controls under a common, independently fitted Longstaff–Schwartz exercise policy, the experiments isolate the variance-reduction benefits of approximating the policy-value process. The results demonstrate substantial improvements in Monte Carlo precision with the spline consistently outperforms the linear control. These gains remain broadly stable across pricing sample sizes and independent training fits, although their magnitude depends on contract characteristics. CPU-adjusted efficiency comparisons further demonstrate that greater variance reduction generally translates into improved computational efficiency, but not universally.
 
 The findings support the central insight of Ehrlichman and Henderson: approximations to the policy-value function can be used to construct analytically tractable martingale controls that substantially reduce simulation noise without changing the expected payoff under a given stopping rule. Our contribution is to demonstrate this mechanism through a simplified spline implementation and controlled comparisons across vanilla and path-dependent contracts. While the resulting precision does not eliminate approximation error in the underlying exercise policy, it offers a practical means of evaluating a learned policy more efficiently. The central conclusion is that martingale control variates can substantially improve the precision and computational efficiency of simulation-based early-exercise option valuation, even without implementing the full adaptive methodology of Ehrlichman and Henderson.
 
